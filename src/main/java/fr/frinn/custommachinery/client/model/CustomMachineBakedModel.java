@@ -90,7 +90,7 @@ public class CustomMachineBakedModel implements IDynamicBakedModel {
     @Override
     public List<RenderType> getRenderTypes(ItemStack stack, boolean fabulous) {
         return CustomMachineItem.getMachine(stack)
-                .map(machine -> getMachineItemModel(machine.getAppearance(MachineStatus.IDLE)).getRenderTypes(stack, fabulous))
+                .map(machine -> getMachineItemModel(machine.getAppearance(MachineStatus.IDLE), this.defaults.get(MachineStatus.IDLE)).getRenderTypes(stack, fabulous))
                 .orElse(List.of(RenderTypeHelper.getFallbackItemRenderType(stack, this, fabulous)));
     }
 
@@ -161,7 +161,7 @@ public class CustomMachineBakedModel implements IDynamicBakedModel {
         MachineStatus status = data.get(STATUS);
         BakedModel model;
         if(appearance != null)
-            model = getMachineBlockModel(appearance, data.get(STATUS));
+            model = getMachineBlockModel(appearance, this.defaults.get(status == null ? MachineStatus.IDLE : status));
         else if(data.get(STATUS) != null)
             model = Minecraft.getInstance().getModelManager().getModel(ModelResourceLocation.standalone(this.defaults.get(status)));
         else
@@ -169,7 +169,7 @@ public class CustomMachineBakedModel implements IDynamicBakedModel {
         return model;
     }
 
-    public BakedModel getMachineBlockModel(IMachineAppearance appearance, @Nullable MachineStatus status) {
+    public static BakedModel getMachineBlockModel(IMachineAppearance appearance, ResourceLocation defaultModel) {
         BakedModel missing = Minecraft.getInstance().getModelManager().getMissingModel();
         BakedModel model = missing;
         IMachineModelLocation blockModelLocation = appearance.getBlockModel();
@@ -182,12 +182,12 @@ public class CustomMachineBakedModel implements IDynamicBakedModel {
             model = Minecraft.getInstance().getModelManager().getModel(ModelResourceLocation.standalone(blockModelLocation.getLoc()));
 
         if(model == missing)
-            model = Minecraft.getInstance().getModelManager().getModel(ModelResourceLocation.standalone(this.defaults.get(status == null ? MachineStatus.IDLE : status)));
+            model = Minecraft.getInstance().getModelManager().getModel(ModelResourceLocation.standalone(defaultModel));
 
         return model;
     }
 
-    public BakedModel getMachineItemModel(@Nullable IMachineAppearance appearance) {
+    public static BakedModel getMachineItemModel(@Nullable IMachineAppearance appearance, ResourceLocation defaultModel) {
         BakedModel missing = Minecraft.getInstance().getModelManager().getMissingModel();
         BakedModel model = missing;
         if(appearance != null) {
@@ -205,11 +205,11 @@ public class CustomMachineBakedModel implements IDynamicBakedModel {
             }
 
             if(model == missing || model == null)
-                model = getMachineBlockModel(appearance, MachineStatus.IDLE);
+                model = getMachineBlockModel(appearance, defaultModel);
         }
 
         if(model == missing)
-            model = Minecraft.getInstance().getModelManager().getModel(ModelResourceLocation.standalone(this.defaults.get(MachineStatus.IDLE)));
+            model = Minecraft.getInstance().getModelManager().getModel(ModelResourceLocation.standalone(defaultModel));
 
         return model;
     }

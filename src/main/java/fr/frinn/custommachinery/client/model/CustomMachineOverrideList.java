@@ -1,5 +1,6 @@
 package fr.frinn.custommachinery.client.model;
 
+import fr.frinn.custommachinery.CustomMachinery;
 import fr.frinn.custommachinery.api.machine.MachineStatus;
 import fr.frinn.custommachinery.common.init.CustomMachineItem;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -12,15 +13,9 @@ import javax.annotation.Nullable;
 
 public class CustomMachineOverrideList extends ItemOverrides {
 
-
     @Nullable
     @Override
     public BakedModel resolve(BakedModel model, ItemStack stack, @Nullable ClientLevel world, @Nullable LivingEntity livingEntity, int seed) {
-        if(!(model instanceof CustomMachineBakedModel machineModel))
-            return super.resolve(model, stack, world, livingEntity, seed);
-
-        return CustomMachineItem.getMachine(stack).map(machine -> machineModel.getMachineItemModel(machine.getAppearance(MachineStatus.IDLE))).orElse(model);
+        return CustomMachineItem.getMachine(stack).map(machine -> CustomMachineBakedModel.getMachineItemModel(machine.getAppearance(MachineStatus.IDLE), CustomMachinery.rl("default/custom_machine_default"))).orElse(model);
     }
-
-
 }
