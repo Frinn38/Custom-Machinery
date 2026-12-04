@@ -5,13 +5,13 @@
 	"requirements": [
 		{
 			"type": "custommachinery:fluid",
-			"fluid": "minecraft:water",
+			"ingredient": {"fluid": "minecraft:water"},
 			"amount": 10,
 			"mode": "input"
 		},
 		{
 			"type": "custommachinery:fluid",
-			"fluid": "minecraft:lava",
+			"ingredient": {"fluid": "minecraft:lava"},
 			"amount": 10,
 			"mode": "input"
 		},
@@ -22,10 +22,7 @@
 		},
 		{
 			"type": "custommachinery:item",
-			"ingredient": {
-				"item": "minecraft:stone",
-				"count": 1
-			},
+			"ingredient": {"item": "minecraft:stone"},
 			"mode": "output"
 		}
 	]
