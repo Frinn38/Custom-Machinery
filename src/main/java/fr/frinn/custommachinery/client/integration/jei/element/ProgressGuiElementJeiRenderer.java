@@ -4,10 +4,12 @@ import fr.frinn.custommachinery.api.crafting.IMachineRecipe;
 import fr.frinn.custommachinery.api.integration.jei.IJEIElementRenderer;
 import fr.frinn.custommachinery.client.render.ProgressArrowRenderer;
 import fr.frinn.custommachinery.common.guielement.ProgressBarGuiElement;
+import fr.frinn.custommachinery.common.guielement.ProgressBarGuiElement.Unit;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -23,9 +25,15 @@ public class ProgressGuiElementJeiRenderer implements IJEIElementRenderer<Progre
     @Override
     public List<Component> getJEITooltips(ProgressBarGuiElement element, IMachineRecipe recipe) {
         List<Component> tooltips = new ArrayList<>(element.getTooltips());
-        if(recipe.getRecipeTime() > 0)
-            tooltips.add(Component.translatable("custommachinery.jei.recipe.time", recipe.getRecipeTime()));
-        else
+        if(recipe.getRecipeTime() > 0) {
+            if(element.getUnit() == Unit.TICKS) {
+                if(recipe.getRecipeTime() == 1)
+                    tooltips.add(Component.translatable("custommachinery.jei.recipe.time.tick"));
+                else
+                    tooltips.add(Component.translatable("custommachinery.jei.recipe.time.ticks", recipe.getRecipeTime()));
+            } else
+                tooltips.add(Component.translatable("custommachinery.jei.recipe.time.seconds", BigDecimal.valueOf(recipe.getRecipeTime() / 20.0).stripTrailingZeros().toPlainString()));
+        } else
             tooltips.add(Component.translatable("custommachinery.jei.recipe.instant"));
         return tooltips;
     }
