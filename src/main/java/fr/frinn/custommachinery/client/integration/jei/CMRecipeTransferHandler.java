@@ -25,7 +25,6 @@ import org.apache.commons.lang3.tuple.Triple;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
@@ -70,6 +69,9 @@ public class CMRecipeTransferHandler implements IRecipeTransferHandler<CustomMac
         //From - To - Amount
         List<Triple<Integer, Integer, Integer>> operations = new ArrayList<>();
 
+        //Missing items
+        List<IRecipeSlotView> missing = new ArrayList<>();
+
         for(IRecipeSlotView view : inputItemSlots) {
             String slotId = view.getSlotName().orElse(null);
             if(slotId == null)
@@ -82,11 +84,16 @@ public class CMRecipeTransferHandler implements IRecipeTransferHandler<CustomMac
                 return this.transferHelper.createUserErrorWithTooltip(Component.translatable("jei.tooltip.error.recipe.transfer.inventory.full"));
 
             Slot inventorySlotContainingIngredient = inventorySlots.stream().filter(inventorySlot -> view.getItemStacks().anyMatch(stack -> this.stackHelper.isEquivalent(stack, inventorySlot.getItem(), UidContext.Ingredient) && inventorySlot.getItem().getCount() >= stack.getCount())).findFirst().orElse(null);
-            if(inventorySlotContainingIngredient == null)
-                return this.transferHelper.createUserErrorForMissingSlots(Component.translatable("jei.tooltip.error.recipe.transfer.missing"), Collections.singletonList(view));
+            if(inventorySlotContainingIngredient == null) {
+                missing.add(view);
+                continue;
+            }
 
             operations.add(Triple.of(inventorySlotContainingIngredient.index, machineSlot.index, view.getItemStacks().filter(stack -> this.stackHelper.isEquivalent(stack, inventorySlotContainingIngredient.getItem(), UidContext.Ingredient)).findFirst().map(ItemStack::getCount).orElseThrow()));
         }
+        if(!missing.isEmpty())
+            return this.transferHelper.createUserErrorForMissingSlots(Component.translatable("jei.tooltip.error.recipe.transfer.missing"), missing);
+
         if(doTransfer)
             PacketDistributor.sendToServer(new CTransferRecipePacket(container.containerId, operations, maxTransfer));
         return null;
