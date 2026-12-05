@@ -231,12 +231,12 @@ public class FluidMachineComponent extends AbstractMachineComponent implements I
 
         @Override
         protected FluidStack createSnapshot() {
-            return FluidMachineComponent.this.fluidStack;
+            return FluidMachineComponent.this.fluidStack.copy();
         }
 
         @Override
         protected void revertToSnapshot(FluidStack snapshot) {
-            FluidMachineComponent.this.fluidStack = snapshot;
+            FluidMachineComponent.this.fluidStack = snapshot.copy();
         }
 
         @Override

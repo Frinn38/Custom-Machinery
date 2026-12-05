@@ -14,13 +14,13 @@ import fr.frinn.custommachinery.impl.guielement.AbstractTexturedGuiElement;
 import fr.frinn.custommachinery.impl.util.TextureInfo;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
 import net.neoforged.neoforge.transfer.access.ItemAccess;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.fluid.FluidUtil;
 
 public class FluidGuiElement extends AbstractTexturedGuiElement implements IComponentGuiElement<FluidMachineComponent> {
 
@@ -77,12 +77,20 @@ public class FluidGuiElement extends AbstractTexturedGuiElement implements IComp
         tile.getComponentManager().getComponent(this.getComponentId())
                 .ifPresent(component -> {
                     //Try empty item in component
-                    if(component.getMode().isInput() && component.getCapacity() - component.getFluid().getAmount() > 0)
-                        ResourceHandlerUtil.move(fluidHandlerItem, component, Predicates.alwaysTrue(), Integer.MAX_VALUE, null);
-                    //Try empty component in item
-                    else if(!component.getFluid().isEmpty())
-                        ResourceHandlerUtil.move(component, fluidHandlerItem, Predicates.alwaysTrue(), Integer.MAX_VALUE, null);
+                    if(component.getMode().isInput() && component.getCapacity() - component.getFluid().getAmount() > 0) {
+                        int moved = ResourceHandlerUtil.move(fluidHandlerItem, component, Predicates.alwaysTrue(), Integer.MAX_VALUE, null);
+                        if(moved != 0) {
+                            FluidUtil.triggerSoundAndGameEvent(FluidResource.of(component.getFluid()), player.level(), component.getManager().getTile().getBlockPos().getCenter(), player, false);
+                            return;
+                        }
+                    }
 
+                    //Try empty component in item
+                    if(!component.getFluid().isEmpty()) {
+                        int moved = ResourceHandlerUtil.move(component, fluidHandlerItem, Predicates.alwaysTrue(), Integer.MAX_VALUE, null);
+                        if(moved != 0)
+                            FluidUtil.triggerSoundAndGameEvent(fluidHandlerItem.getResource(0), player.level(), component.getManager().getTile().getBlockPos().getCenter(), player, true);
+                    }
                 });
     }
 }
