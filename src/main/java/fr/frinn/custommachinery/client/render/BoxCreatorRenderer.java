@@ -33,7 +33,7 @@ public class BoxCreatorRenderer {
                 pose.pushPose();
                 pose.translate(-playerPos.x(), -playerPos.y(), -playerPos.z());
                 BlockOutlineRenderState state = new BlockOutlineRenderState(BlockPos.ZERO, false, false, Shapes.create(box), Collections.emptyList());
-                renderHitOutline(pose, builder, 0.0F, 0.0F, 0.0F, state, ARGB.color(0, 0, 255), 10.0F);
+                renderHitOutline(pose, builder, state, ARGB.color(255, 0, 0), 10.0F);
                 pose.popPose();
             }
 
@@ -43,16 +43,16 @@ public class BoxCreatorRenderer {
                 pose.pushPose();
                 pose.translate(-playerPos.x(), -playerPos.y(), -playerPos.z());
                 BlockOutlineRenderState state = new BlockOutlineRenderState(BlockPos.ZERO, false, false, Shapes.create(box), Collections.emptyList());
-                renderHitOutline(pose, builder, 0.0F, 0.0F, 0.0F, state, ARGB.color(0, 0, 255), 10.0F);
+                renderHitOutline(pose, builder, state, ARGB.color(0, 0, 255), 10.0F);
                 pose.popPose();
             }
 
             if(block1 != BlockPos.ZERO && block2 != BlockPos.ZERO) {
-                AABB box = new AABB(block1.getX(), block1.getY(), block1.getZ(), block2.getX(), block2.getY(), block2.getZ()).expandTowards(1.0D, 1.0D, 1.0D);
+                AABB box = new AABB(block1.getX(), block1.getY(), block1.getZ(), block2.getX(), block2.getY(), block2.getZ()).expandTowards(1.0D, 1.0D, 1.0D).inflate(0.01);
                 pose.pushPose();
                 pose.translate(-playerPos.x(), -playerPos.y(), -playerPos.z());
                 BlockOutlineRenderState state = new BlockOutlineRenderState(BlockPos.ZERO, false, false, Shapes.create(box), Collections.emptyList());
-                renderHitOutline(pose, builder, 0.0F, 0.0F, 0.0F, state, ARGB.color(0, 0, 255), 10.0F);
+                renderHitOutline(pose, builder, state, ARGB.color(0, 255, 0), 10.0F);
                 pose.popPose();
             }
 
@@ -60,11 +60,11 @@ public class BoxCreatorRenderer {
         }
     }
 
-    public static void renderHitOutline(PoseStack poseStack, VertexConsumer builder, double camX, double camY, double camZ, BlockOutlineRenderState state, int color, float width) {
+    public static void renderHitOutline(PoseStack poseStack, VertexConsumer builder, BlockOutlineRenderState state, int color, float width) {
         BlockPos pos = state.pos();
         if(SharedConstants.DEBUG_SHAPES)
-            ShapeRenderer.renderShape(poseStack, builder, state.shape(), pos.getX() - camX, pos.getY() - camY, pos.getZ() - camZ, ARGB.colorFromFloat(1.0F, 1.0F, 1.0F, 1.0F), width);
+            ShapeRenderer.renderShape(poseStack, builder, state.shape(), pos.getX(), pos.getY(), pos.getZ(), ARGB.colorFromFloat(1.0F, 1.0F, 1.0F, 1.0F), width);
         else
-            ShapeRenderer.renderShape(poseStack, builder, state.shape(), pos.getX() - camX, pos.getY() - camY, pos.getZ() - camZ, color, width);
+            ShapeRenderer.renderShape(poseStack, builder, state.shape(), pos.getX(), pos.getY(), pos.getZ(), color, width);
     }
 }

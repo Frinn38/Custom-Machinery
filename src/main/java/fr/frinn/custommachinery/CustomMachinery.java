@@ -10,6 +10,7 @@ import fr.frinn.custommachinery.common.config.CMConfig;
 import fr.frinn.custommachinery.common.init.BoxCreatorItem;
 import fr.frinn.custommachinery.common.init.CMRegistration;
 import fr.frinn.custommachinery.common.init.CustomMachineBlock;
+import fr.frinn.custommachinery.common.init.StructureCreatorItem;
 import fr.frinn.custommachinery.common.integration.theoneprobe.TOPInfoProvider;
 import fr.frinn.custommachinery.common.machine.CustomMachine;
 import fr.frinn.custommachinery.common.machine.CustomMachineJsonReloadListener;
@@ -29,6 +30,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.Permissions;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.InterModComms;
 import net.neoforged.fml.ModContainer;
@@ -103,7 +105,7 @@ public class CustomMachinery {
         GAME_BUS.addListener(this::syncDatapacks);
         GAME_BUS.addListener(this::registerReloadListener);
         GAME_BUS.addListener(this::registerCommands);
-        GAME_BUS.addListener(this::boxRendererLeftClick);
+        GAME_BUS.addListener(this::playerLeftClick);
         GAME_BUS.addListener(this::onReloadStart);
         GAME_BUS.addListener(this::onDatapackSync);
     }
@@ -210,9 +212,18 @@ public class CustomMachinery {
         event.getDispatcher().register(CMCommand.register("cm"));
     }
 
-    private void boxRendererLeftClick(final PlayerInteractEvent.LeftClickBlock event) {
-        if(event.getEntity() instanceof ServerPlayer player && player.getItemInHand(event.getHand()).getItem() instanceof BoxCreatorItem)
-            BoxCreatorItem.setSelectedBlock(true, player.getItemInHand(event.getHand()), event.getPos());
+    private void playerLeftClick(final PlayerInteractEvent.LeftClickBlock event) {
+        ItemStack stackInHand = event.getEntity().getItemInHand(event.getHand());
+        if(stackInHand.getItem() == CMRegistration.BOX_CREATOR_ITEM.get()) {
+            BoxCreatorItem.setSelectedBlock(true, stackInHand, event.getPos());
+            event.setCanceled(true);
+        } else if(stackInHand.getItem() == CMRegistration.STRUCTURE_CREATOR_ITEM.get()) {
+            if(!StructureCreatorItem.getSelectedBlocks(stackInHand).contains(event.getPos()))
+                StructureCreatorItem.addSelectedBlock(stackInHand, event.getPos());
+            else
+                StructureCreatorItem.removeSelectedBlock(stackInHand, event.getPos());
+            event.setCanceled(true);
+        }
     }
 
     private void onReloadStart(final CommandEvent event) {

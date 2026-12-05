@@ -19,7 +19,6 @@ import fr.frinn.custommachinery.common.util.BlockIngredient;
 import fr.frinn.custommachinery.common.util.BlockStructure;
 import fr.frinn.custommachinery.common.util.Utils;
 import fr.frinn.custommachinery.common.util.tooltip.StructureTooltipComponent;
-import fr.frinn.custommachinery.impl.codec.DefaultCodecs;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
@@ -29,33 +28,18 @@ import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 import java.util.List;
-import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
 
-public record StructureRequirement(List<List<String>> pattern, Map<Character, List<BlockIngredient>> keys, Action action, BlockStructure structure) implements IRequirement<StructureMachineComponent> {
+public record StructureRequirement(BlockStructure structure, Action action) implements IRequirement<StructureMachineComponent> {
 
     public static final NamedCodec<StructureRequirement> CODEC = NamedCodec.record(structureRequirementInstance ->
             structureRequirementInstance.group(
-                    NamedCodec.STRING.forcedListOf().forcedListOf().fieldOf("pattern").forGetter(requirement -> requirement.pattern),
-                    NamedCodec.unboundedMap(DefaultCodecs.CHARACTER, BlockIngredient.CODEC.listOf(), "Structure keys").fieldOf("keys").forGetter(requirement -> requirement.keys),
+                    BlockStructure.CODEC.forGetter(requirement -> requirement.structure),
                     NamedCodec.enumCodec(Action.class).optionalFieldOf("action", Action.CHECK).forGetter(requirement -> requirement.action)
             ).apply(structureRequirementInstance, StructureRequirement::new), "Structure requirement"
     );
-
-    public StructureRequirement(List<List<String>> pattern, Map<Character, List<BlockIngredient>> keys, Action action) {
-        this(pattern, keys, action, makeStructure(pattern, keys));
-    }
-
-    public static BlockStructure makeStructure(List<List<String>> pattern, Map<Character, List<BlockIngredient>> keys) {
-        BlockStructure.Builder builder = BlockStructure.Builder.start();
-        for(List<String> levels : pattern)
-            builder.aisle(levels.toArray(new String[0]));
-        for(Map.Entry<Character, List<BlockIngredient>> key : keys.entrySet())
-            builder.where(key.getKey(), key.getValue());
-        return builder.build();
-    }
 
     @Override
     public RequirementType<StructureRequirement> getType() {
@@ -109,8 +93,8 @@ public record StructureRequirement(List<List<String>> pattern, Map<Character, Li
         info.addTooltip(Component.translatable("custommachinery.requirements.structure.info"));
         info.addTooltip(Component.translatable("custommachinery.requirements.structure.click"));
         info.addTooltipComponent(new StructureTooltipComponent(context.machine(), this.structure));
-        this.pattern.stream().flatMap(List::stream).flatMap(s -> s.chars().mapToObj(c -> (char)c)).collect(Collectors.groupingBy(Function.identity(), Collectors.counting())).forEach((key, amount) -> {
-            List<BlockIngredient> ingredients = this.keys.get(key);
+        this.structure.pattern().stream().flatMap(List::stream).flatMap(s -> s.chars().mapToObj(c -> (char)c)).collect(Collectors.groupingBy(Function.identity(), Collectors.counting())).forEach((key, amount) -> {
+            List<BlockIngredient> ingredients = this.structure.keys().get(key);
             if(ingredients != null && !ingredients.isEmpty() && amount > 0) {
                 Component block = Component.translatable("custommachinery.requirements.structure.list", amount, Utils.blockIngredientName(ingredients).withStyle(ChatFormatting.GOLD));
                 info.addTooltip(Component.literal("✓").withStyle(ChatFormatting.GREEN).append(block), ((player, advancedTooltips) -> hasBlockItem(player, ingredients, amount)));
@@ -126,7 +110,7 @@ public record StructureRequirement(List<List<String>> pattern, Map<Character, Li
         info.addTooltip(Component.translatable("custommachinery.requirements.structure.creative2").withStyle(ChatFormatting.DARK_PURPLE), TooltipPredicate.CREATIVE);
         info.setClickAction(inputWithModifiers -> {
             if(inputWithModifiers.hasShiftDown())
-                ClientPacketDistributor.sendToServer(new CPlaceStructurePacket(context.machine().getId(), this.pattern, this.keys));
+                ClientPacketDistributor.sendToServer(new CPlaceStructurePacket(context.machine().getId(), this.structure));
             else
                 CustomMachineRenderer.addRenderBlock(context.machine().getId(), this.structure::getBlocks);
         });

@@ -3,28 +3,42 @@ package fr.frinn.custommachinery.common.util;
 import com.google.common.base.Joiner;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
+import fr.frinn.custommachinery.api.codec.NamedCodec;
+import fr.frinn.custommachinery.impl.codec.DefaultCodecs;
+import fr.frinn.custommachinery.impl.codec.NamedMapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.pattern.BlockInWorld;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
-import org.apache.commons.lang3.ArrayUtils;
 import org.apache.commons.lang3.StringUtils;
 
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 public class BlockStructure {
 
+    public static final NamedCodec<List<List<String>>> PATTERN_CODEC = NamedCodec.STRING.forcedListOf().forcedListOf();
+    public static final NamedCodec<Map<Character, List<BlockIngredient>>> KEYS_CODEC = NamedCodec.unboundedMap(DefaultCodecs.CHARACTER, BlockIngredient.CODEC.listOf(), "Structure keys");
+    public static final NamedMapCodec<BlockStructure> CODEC = NamedCodec.record(builderInstance ->
+            builderInstance.group(
+                    PATTERN_CODEC.fieldOf("pattern").forGetter(structure -> structure.pattern),
+                    KEYS_CODEC.fieldOf("keys").forGetter(structure -> structure.keys)
+            ).apply(builderInstance, BlockStructure::makeStructure), "Structure"
+    );
+
     private final Map<BlockPos, List<BlockIngredient>> blocks_north;
     private final Map<BlockPos, List<BlockIngredient>> blocks_east;
     private final Map<BlockPos, List<BlockIngredient>> blocks_south;
     private final Map<BlockPos, List<BlockIngredient>> blocks_west;
     private final BoundingBox box;
+    private final List<List<String>> pattern;
+    private final Map<Character, List<BlockIngredient>> keys;
 
-    public BlockStructure(Map<BlockPos, List<BlockIngredient>> blocks) {
+    private BlockStructure(Map<BlockPos, List<BlockIngredient>> blocks, List<List<String>> pattern, Map<Character, List<BlockIngredient>> keys) {
         this.blocks_south = blocks;
         this.blocks_west = rotate(blocks, Rotation.CLOCKWISE_90);
         this.blocks_north = rotate(blocks, Rotation.CLOCKWISE_180);
@@ -40,6 +54,17 @@ public class BlockStructure {
             maxZ = Math.max(maxZ, pos.getZ());
         }
         this.box = BoundingBox.encapsulatingPositions(this.blocks_north.keySet()).orElse(new BoundingBox(BlockPos.ZERO));
+        this.pattern = pattern;
+        this.keys = keys;
+    }
+
+    public static BlockStructure makeStructure(List<List<String>> pattern, Map<Character, List<BlockIngredient>> keys) {
+        BlockStructure.Builder builder = BlockStructure.Builder.start();
+        for(List<String> levels : pattern)
+            builder.aisle(levels);
+        for(Map.Entry<Character, List<BlockIngredient>> key : keys.entrySet())
+            builder.where(key.getKey(), key.getValue());
+        return builder.build();
     }
 
     public Map<BlockPos, List<BlockIngredient>> getBlocks(Direction direction) {
@@ -68,6 +93,14 @@ public class BlockStructure {
         return this.box;
     }
 
+    public List<List<String>> pattern() {
+        return this.pattern;
+    }
+
+    public Map<Character, List<BlockIngredient>> keys() {
+        return this.keys;
+    }
+
     private Map<BlockPos, List<BlockIngredient>> rotate(Map<BlockPos, List<BlockIngredient>> blocks, Rotation rotation) {
         Map<BlockPos, List<BlockIngredient>> rotated = new HashMap<>();
         blocks.forEach((pos, ingredients) -> {
@@ -79,29 +112,31 @@ public class BlockStructure {
 
     public static class Builder {
 
+
+
         private static final Joiner COMMA_JOIN = Joiner.on(",");
-        private final List<String[]> depth = Lists.newArrayList();
-        private final Map<Character, List<BlockIngredient>> symbolMap = Maps.newHashMap();
+        private final List<List<String>> pattern = Lists.newArrayList();
+        private final Map<Character, List<BlockIngredient>> keys = Maps.newHashMap();
         private int aisleHeight;
         private int rowWidth;
 
         private Builder() {
-            this.symbolMap.put(' ', List.of(BlockIngredient.ANY));
-            this.symbolMap.put('m', List.of(BlockIngredient.MACHINE));
+            this.keys.put(' ', List.of(BlockIngredient.ANY));
+            this.keys.put('m', List.of(BlockIngredient.MACHINE));
         }
 
         /**
          * Adds a single aisle to this pattern, going in the y-axis. (so multiple calls to this will increase the y-size by 1)
          */
-        public void aisle(String... aisle) {
-            if (!ArrayUtils.isEmpty(aisle) && !StringUtils.isEmpty(aisle[0])) {
-                if (this.depth.isEmpty()) {
-                    this.aisleHeight = aisle.length;
-                    this.rowWidth = aisle[0].length();
+        public void aisle(List<String> aisle) {
+            if (!aisle.isEmpty() && !StringUtils.isEmpty(aisle.getFirst())) {
+                if (this.pattern.isEmpty()) {
+                    this.aisleHeight = aisle.size();
+                    this.rowWidth = aisle.getFirst().length();
                 }
 
-                if (aisle.length != this.aisleHeight) {
-                    throw new IllegalArgumentException("Expected aisle with height of " + this.aisleHeight + ", but was given one with a height of " + aisle.length + ")");
+                if (aisle.size() != this.aisleHeight) {
+                    throw new IllegalArgumentException("Expected aisle with height of " + this.aisleHeight + ", but was given one with a height of " + aisle.size() + ")");
                 } else {
                     for(String s : aisle) {
                         if (s.length() != this.rowWidth) {
@@ -109,13 +144,13 @@ public class BlockStructure {
                         }
 
                         for(char c0 : s.toCharArray()) {
-                            if (!this.symbolMap.containsKey(c0)) {
-                                this.symbolMap.put(c0, null);
+                            if (!this.keys.containsKey(c0)) {
+                                this.keys.put(c0, Collections.emptyList());
                             }
                         }
                     }
 
-                    this.depth.add(aisle);
+                    this.pattern.add(aisle);
                 }
             } else {
                 throw new IllegalArgumentException("Empty pattern for aisle");
@@ -127,29 +162,29 @@ public class BlockStructure {
         }
 
         public void where(char symbol, List<BlockIngredient> blockMatcher) {
-            this.symbolMap.put(symbol, blockMatcher);
+            this.keys.put(symbol, blockMatcher);
         }
 
         public BlockStructure build() {
             this.checkMissingPredicates();
             BlockPos machinePos = this.getMachinePos();
             Map<BlockPos, List<BlockIngredient>> blocks = new HashMap<>();
-            for(int i = 0; i < this.depth.size(); ++i) {
+            for(int i = 0; i < this.pattern.size(); ++i) {
                 for(int j = 0; j < this.aisleHeight; ++j) {
                     for(int k = 0; k < this.rowWidth; ++k) {
-                        blocks.put(new BlockPos(k - machinePos.getX(), i - machinePos.getY(), j - machinePos.getZ()), this.symbolMap.get((this.depth.get(i))[j].charAt(k)));
+                        blocks.put(new BlockPos(k - machinePos.getX(), i - machinePos.getY(), j - machinePos.getZ()), this.keys.get((this.pattern.get(i)).get(j).charAt(k)));
                     }
                 }
             }
-            return new BlockStructure(blocks);
+            return new BlockStructure(Collections.unmodifiableMap(blocks), Collections.unmodifiableList(this.pattern), Collections.unmodifiableMap(this.keys));
         }
 
         private BlockPos getMachinePos() {
             BlockPos machinePos = null;
-            for(int i = 0; i < this.depth.size(); ++i) {
+            for(int i = 0; i < this.pattern.size(); ++i) {
                 for(int j = 0; j < this.aisleHeight; ++j) {
                     for(int k = 0; k < this.rowWidth; ++k) {
-                       if((this.depth.get(i))[j].charAt(k) == 'm')
+                       if((this.pattern.get(i)).get(j).charAt(k) == 'm')
                            if(machinePos == null)
                                machinePos = new BlockPos(k, i, j);
                            else
@@ -165,8 +200,8 @@ public class BlockStructure {
         private void checkMissingPredicates() {
             List<Character> list = Lists.newArrayList();
 
-            for(Map.Entry<Character, List<BlockIngredient>> entry : this.symbolMap.entrySet()) {
-                if (entry.getValue() == null) {
+            for(Map.Entry<Character, List<BlockIngredient>> entry : this.keys.entrySet()) {
+                if (entry.getValue().isEmpty()) {
                     list.add(entry.getKey());
                 }
             }

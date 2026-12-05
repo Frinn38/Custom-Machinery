@@ -7,9 +7,9 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.mojang.serialization.JsonOps;
-import fr.frinn.custommachinery.api.codec.NamedCodec;
+import fr.frinn.custommachinery.common.util.BlockIngredient;
+import fr.frinn.custommachinery.common.util.BlockStructure;
 import fr.frinn.custommachinery.common.util.PartialBlockState;
-import fr.frinn.custommachinery.impl.codec.DefaultCodecs;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -32,17 +32,17 @@ import net.minecraft.world.phys.AABB;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Map.Entry;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 
 public class StructureCreatorItem extends Item {
 
-    private static final NamedCodec<List<List<String>>> PATTERN_CODEC = NamedCodec.STRING.forcedListOf().forcedListOf();
-    private static final NamedCodec<Map<Character, PartialBlockState>> KEYS_CODEC = NamedCodec.unboundedMap(DefaultCodecs.CHARACTER, PartialBlockState.CODEC, "Map<Character, Block>");
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
     public StructureCreatorItem(Item.Properties properties) {
@@ -98,20 +98,22 @@ public class StructureCreatorItem extends Item {
     }
 
     public static List<BlockPos> getSelectedBlocks(ItemStack stack) {
-        return Optional.ofNullable(stack.get(CMRegistration.STRUCTURE_CREATOR_DATA)).orElse(new ArrayList<>());
+        return Optional.ofNullable(stack.get(CMRegistration.STRUCTURE_CREATOR_DATA)).map(ArrayList::new).orElse(new ArrayList<>());
     }
 
     public static void addSelectedBlock(ItemStack stack, BlockPos pos) {
         stack.update(CMRegistration.STRUCTURE_CREATOR_DATA, new ArrayList<>(), list -> {
-            list.add(pos);
-            return list;
+            List<BlockPos> newList = new ArrayList<>(list);
+            newList.add(pos);
+            return newList;
         });
     }
 
     public static void removeSelectedBlock(ItemStack stack, BlockPos pos) {
         stack.update(CMRegistration.STRUCTURE_CREATOR_DATA, new ArrayList<>(), list -> {
-            list.remove(pos);
-            return list;
+            List<BlockPos> newList = new ArrayList<>(list);
+            newList.remove(pos);
+            return newList;
         });
     }
 
@@ -125,7 +127,7 @@ public class StructureCreatorItem extends Item {
         Level world = player.level();
 
         PartialBlockState[][][] states = getStructureArray(blocks, machineFacing, world);
-        HashBiMap<Character, PartialBlockState> keys = HashBiMap.create();
+        HashBiMap<Character, List<BlockIngredient>> keys = HashBiMap.create();
         AtomicInteger charIndex = new AtomicInteger(97);
         Arrays.stream(states)
                 .flatMap(Arrays::stream)
@@ -134,32 +136,35 @@ public class StructureCreatorItem extends Item {
                 .distinct()
                 .forEach(state -> {
                     if(charIndex.get() == 109) charIndex.incrementAndGet(); //Avoid 'm' as it's reserved for the machine.
-                    keys.put((char)charIndex.getAndIncrement(), state);
+                    keys.put((char)charIndex.getAndIncrement(), Collections.singletonList(new BlockIngredient(false, state, null)));
                     if(charIndex.get() == 122) charIndex.set(65); //All lowercase are used, so switch to uppercase.
                 });
         List<List<String>> pattern = new ArrayList<>();
-        for (PartialBlockState[][] state : states) {
+        for (PartialBlockState[][] floorStates : states) {
             List<String> floor = new ArrayList<>();
-            for (PartialBlockState[] partialBlockStates : state) {
+            for (PartialBlockState[] rowStates : floorStates) {
                 StringBuilder row = new StringBuilder();
-                for (PartialBlockState partial : partialBlockStates) {
+                for (PartialBlockState state : rowStates) {
                     char key;
-                    if (partial.getBlockState().getBlock() instanceof CustomMachineBlock)
+                    if (state.getBlockState().getBlock() instanceof CustomMachineBlock)
                         key = 'm';
-                    else if (partial == PartialBlockState.ANY)
+                    else if (state == PartialBlockState.ANY)
                         key = ' ';
-                    else if (keys.containsValue(partial))
-                        key = keys.inverse().get(partial);
                     else
-                        key = '?';
+                        key = keys.inverse().entrySet().stream()
+                                .filter(entry -> entry.getKey().stream().anyMatch(ingredient -> ingredient.getAll().contains(state)))
+                                .map(Entry::getValue)
+                                .findFirst()
+                                .orElse('?');
                     row.append(key);
                 }
                 floor.add(row.toString());
             }
             pattern.add(floor);
         }
-        JsonElement keysJson = KEYS_CODEC.encodeStart(JsonOps.INSTANCE, keys).result().orElseThrow(IllegalStateException::new);
-        JsonElement patternJson = PATTERN_CODEC.encodeStart(JsonOps.INSTANCE, pattern).result().orElseThrow(IllegalStateException::new);
+
+        JsonElement patternJson = BlockStructure.PATTERN_CODEC.encodeStart(JsonOps.INSTANCE, pattern).result().orElseThrow(IllegalStateException::new);
+        JsonElement keysJson = BlockStructure.KEYS_CODEC.encodeStart(JsonOps.INSTANCE, keys).result().orElseThrow(IllegalStateException::new);
 
         JsonObject both = new JsonObject();
         both.add("keys", keysJson);
@@ -197,7 +202,6 @@ public class StructureCreatorItem extends Item {
                 partial = new PartialBlockState(state, Lists.newArrayList(state.getProperties()), Optional.ofNullable(world.getBlockEntity(p)).map(be -> be.saveWithFullMetadata(world.registryAccess())).orElse(null));
                 cache.put(state, partial);
             }
-            //TODO: change "p.getY() - minY" to "maxY - p.getY()" in 1.18 to make the pattern from top to bottom instead of from bottom to top (current)
             switch (machineFacing) {
                 case EAST -> states[p.getY() - minY][p.getX() - minX][maxZ - p.getZ()] = partial;
                 case WEST -> states[p.getY() - minY][maxX - p.getX()][p.getZ() - minZ] = partial;
