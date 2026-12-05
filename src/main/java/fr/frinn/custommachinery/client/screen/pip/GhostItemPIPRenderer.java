@@ -49,7 +49,7 @@ public class GhostItemPIPRenderer extends PictureInPictureRenderer<GhostItemRend
     @Override
     protected void renderToTexture(GhostItemRenderState state, PoseStack pose) {
         TrackingItemStackRenderState itemRenderState = new TrackingItemStackRenderState();
-        Minecraft.getInstance().getItemModelResolver().appendItemLayers(itemRenderState, state.stack, ItemDisplayContext.GUI, Minecraft.getInstance().level, null, 42);
+        Minecraft.getInstance().getItemModelResolver().appendItemLayers(itemRenderState, state.stack, ItemDisplayContext.GUI, Minecraft.getInstance().level, Minecraft.getInstance().player, 42);
         if(this.atlas.tryPrepareFor(Set.of(state.stack)))
             this.slotView = this.atlas.getOrUpdate(itemRenderState);
     }
@@ -74,6 +74,14 @@ public class GhostItemPIPRenderer extends PictureInPictureRenderer<GhostItemRend
                     state.bounds
             ));
         }
+        this.atlas.endFrame();
+    }
+
+    @Override
+    public void close() {
+        super.close();
+        if(this.slotView != null)
+            this.slotView.textureView().close();
     }
 
     @Override

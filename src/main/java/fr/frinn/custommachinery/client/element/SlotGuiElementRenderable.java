@@ -30,7 +30,9 @@ public class SlotGuiElementRenderable extends TexturedGuiElementRenderable<SlotG
             timer.onDraw();
             List<ItemStack> items = ghost.items();
             ScreenRectangle itemSlot = new ScreenRectangle(this.getElement().getX() + 1 + this.getScreen().getX(), this.getElement().getY() + 1 + this.getScreen().getY(), this.getElement().getWidth() - 2, this.getElement().getHeight() - 2);
-            graphics.submitPictureInPictureRenderState(new GhostItemRenderState(itemSlot, graphics.pose(), timer.getOrDefault(items, ItemStack.EMPTY), ghost.color()));
+            ItemStack stack = timer.getOrDefault(items, ItemStack.EMPTY);
+            if(!stack.isEmpty())
+                graphics.submitPictureInPictureRenderState(new GhostItemRenderState(itemSlot, graphics.pose(), stack, ghost.color()));
         }
     }
 
