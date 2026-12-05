@@ -23,7 +23,8 @@ public class ProgressBarGuiElement extends AbstractTexturedGuiElement {
                     NamedCodec.enumCodec(Orientation.class).optionalFieldOf("orientation", Orientation.RIGHT).aliases("direction").forGetter(ProgressBarGuiElement::getDirection),
                     NamedCodec.FLOAT.optionalFieldOf("start", 0.0F).forGetter(element -> element.start),
                     NamedCodec.FLOAT.optionalFieldOf("end", 1.0F).forGetter(element -> element.end),
-                    NamedCodec.intRange(1, Integer.MAX_VALUE).optionalFieldOf("core", 1).forGetter(element -> element.core)
+                    NamedCodec.intRange(1, Integer.MAX_VALUE).optionalFieldOf("core", 1).forGetter(element -> element.core),
+                    NamedCodec.enumCodec(Unit.class).optionalFieldOf("unit", Unit.TICKS).forGetter(element -> element.unit)
             ).apply(progressGuiElement, ProgressBarGuiElement::new), "Progress bar gui element"
     );
 
@@ -33,8 +34,9 @@ public class ProgressBarGuiElement extends AbstractTexturedGuiElement {
     private final float start;
     private final float end;
     private final int core;
+    private final Unit unit;
 
-    public ProgressBarGuiElement(Properties properties, TextureInfo emptyTexture, TextureInfo filledTexture, Orientation orientation, float start, float end, int core) {
+    public ProgressBarGuiElement(Properties properties, TextureInfo emptyTexture, TextureInfo filledTexture, Orientation orientation, float start, float end, int core, Unit unit) {
         super(properties, emptyTexture);
         this.emptyTexture = emptyTexture;
         this.filledTexture = filledTexture;
@@ -42,6 +44,7 @@ public class ProgressBarGuiElement extends AbstractTexturedGuiElement {
         this.start = start;
         this.end = end;
         this.core = core;
+        this.unit = unit;
     }
 
     @Override
@@ -105,6 +108,10 @@ public class ProgressBarGuiElement extends AbstractTexturedGuiElement {
         return this.core - 1;
     }
 
+    public Unit getUnit() {
+        return this.unit;
+    }
+
     public enum Orientation {
         RIGHT,
         LEFT,
@@ -112,5 +119,10 @@ public class ProgressBarGuiElement extends AbstractTexturedGuiElement {
         BOTTOM,
         CLOCKWISE,
         COUNTER_CLOCKWISE
+    }
+
+    public enum Unit {
+        TICKS,
+        SECONDS
     }
 }

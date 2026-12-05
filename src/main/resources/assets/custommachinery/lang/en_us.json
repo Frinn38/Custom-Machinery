@@ -313,6 +313,7 @@
   "custommachinery.gui.creation.gui.progress.start": "Start",
   "custommachinery.gui.creation.gui.progress.end": "End",
   "custommachinery.gui.creation.gui.progress.core": "Core",
+  "custommachinery.gui.creation.gui.progress.unit": "Unit",
   "custommachinery.gui.creation.gui.text.default": "Some text",
   "custommachinery.gui.creation.gui.text.text": "Text",
   "custommachinery.gui.creation.gui.text.alignment": "Alignment",
@@ -403,7 +404,9 @@
   "custommachinery.jei.ingredient.xp.level.pertick": "Level(s): %s per tick",
   "custommachinery.jei.ingredient.xp.pertick.input": "Consume %s %s @ %s %s/t",
   "custommachinery.jei.ingredient.xp.pertick.output": "Produce %s %s @ %s %s/t",
-  "custommachinery.jei.recipe.time": "Duration: %sticks",
+  "custommachinery.jei.recipe.time.tick": "Duration: 1 tick",
+  "custommachinery.jei.recipe.time.ticks": "Duration: %s ticks",
+  "custommachinery.jei.recipe.time.seconds": "Duration: %ss",
   "custommachinery.jei.recipe.instant": "Instant craft",
   "custommachinery.jei.recipe.id": "Recipe ID: %s",
 

@@ -11,6 +11,7 @@ import fr.frinn.custommachinery.client.screen.widget.DoubleSlider;
 import fr.frinn.custommachinery.client.screen.widget.IntegerSlider;
 import fr.frinn.custommachinery.common.guielement.ProgressBarGuiElement;
 import fr.frinn.custommachinery.common.guielement.ProgressBarGuiElement.Orientation;
+import fr.frinn.custommachinery.common.guielement.ProgressBarGuiElement.Unit;
 import fr.frinn.custommachinery.common.init.CMRegistration;
 import fr.frinn.custommachinery.impl.guielement.AbstractGuiElement.Properties;
 import fr.frinn.custommachinery.impl.util.TextureInfo;
@@ -33,9 +34,9 @@ public class ProgressBarGuiElementBuilder implements IGuiElementBuilder<Progress
     @Override
     public ProgressBarGuiElement make(Properties properties, @Nullable ProgressBarGuiElement from) {
         if(from != null)
-            return new ProgressBarGuiElement(properties, from.getEmptyTexture(), from.getFilledTexture(), from.getDirection(), from.getStart(), from.getEnd(), from.getCore() + 1);
+            return new ProgressBarGuiElement(properties, from.getEmptyTexture(), from.getFilledTexture(), from.getDirection(), from.getStart(), from.getEnd(), from.getCore() + 1, from.getUnit());
         else
-            return new ProgressBarGuiElement(properties, ProgressBarGuiElement.BASE_EMPTY_TEXTURE, ProgressBarGuiElement.BASE_FILLED_TEXTURE, Orientation.RIGHT, 0.0F, 0.0F, 1);
+            return new ProgressBarGuiElement(properties, ProgressBarGuiElement.BASE_EMPTY_TEXTURE, ProgressBarGuiElement.BASE_FILLED_TEXTURE, Orientation.RIGHT, 0.0F, 0.0F, 1, Unit.TICKS);
     }
 
     @Override
@@ -52,6 +53,7 @@ public class ProgressBarGuiElementBuilder implements IGuiElementBuilder<Progress
         private float start = 0.0F;
         private float end = 1.0F;
         private int core = 1;
+        private CycleButton<Unit> unit;
 
         public ProgressBarGuiElementBuilderPopup(BaseScreen parent, MutableProperties properties, @Nullable ProgressBarGuiElement from, Consumer<ProgressBarGuiElement> onFinish) {
             super(parent, properties, from, onFinish);
@@ -66,7 +68,7 @@ public class ProgressBarGuiElementBuilder implements IGuiElementBuilder<Progress
 
         @Override
         public ProgressBarGuiElement makeElement() {
-            return new ProgressBarGuiElement(this.properties.build(), this.emptyTexture, this.filledTexture, this.orientation.getValue(), this.start, this.end, this.core);
+            return new ProgressBarGuiElement(this.properties.build(), this.emptyTexture, this.filledTexture, this.orientation.getValue(), this.start, this.end, this.core, this.unit.getValue());
         }
 
         @Override
@@ -83,6 +85,8 @@ public class ProgressBarGuiElementBuilder implements IGuiElementBuilder<Progress
             row.addChild(DoubleSlider.builder().bounds(0, 2).defaultValue(this.end).displayOnlyValue().setResponder(value -> this.end = value.floatValue()).create(0, 0, 100, 20, Component.empty()));
             row.addChild(new StringWidget(Component.translatable("custommachinery.gui.creation.gui.progress.core"), this.font));
             row.addChild(IntegerSlider.builder().bounds(1, 16).defaultValue(this.core).displayOnlyValue().setResponder(value -> this.core = value).create(0, 0, 100, 20, Component.empty()));
+            row.addChild(new StringWidget(Component.translatable("custommachinery.gui.creation.gui.progress.unit"), this.font));
+            this.unit = row.addChild(CycleButton.builder(unit -> Component.literal(unit.toString()), this.baseElement == null ? Unit.TICKS : this.baseElement.getUnit()).withValues(Unit.values()).create(0, 0, 100, 20, Component.translatable("custommachinery.gui.creation.gui.progress.unit")));
         }
 
         private void changeOrientation(CycleButton<Orientation> button, Orientation orientation) {

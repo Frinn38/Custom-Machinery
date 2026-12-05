@@ -16,15 +16,14 @@ import net.minecraft.world.item.crafting.Recipe;
 import org.slf4j.helpers.MessageFormatter;
 
 import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 
 public abstract class AbstractRecipeJSBuilder<B extends IRecipeBuilder<? extends Recipe<?>>> extends KubeRecipe implements RecipeJSBuilder {
 
-    public static final Map<Identifier, Map<Identifier, Integer>> IDS = Collections.synchronizedMap(new HashMap<>());
+    public static final Map<Identifier, Map<Identifier, Integer>> IDS = new ConcurrentHashMap<>();
     public final Identifier typeID;
     private RecipeRequirement<?, ?> lastRequirement;
     public boolean jei = false;
@@ -109,8 +108,7 @@ public abstract class AbstractRecipeJSBuilder<B extends IRecipeBuilder<? extends
             Identifier machine = (Identifier) this.get("machine");
             if(machine == null)
                 return super.getOrCreateId();
-            int uniqueID = IDS.computeIfAbsent(this.typeID, id -> Collections.synchronizedMap(new HashMap<>())).computeIfAbsent(machine, m -> 0);
-            IDS.get(this.typeID).put(machine, uniqueID + 1);
+            int uniqueID = IDS.computeIfAbsent(this.typeID, id -> new ConcurrentHashMap<>()).merge(machine, 0, (oldValue, value) -> oldValue + 1);
             this.id = Identifier.fromNamespaceAndPath("kubejs", this.typeID.getPath() + "/" + machine.getNamespace() + "/" + machine.getPath() + "/" + uniqueID);
         }
         return this.id;
