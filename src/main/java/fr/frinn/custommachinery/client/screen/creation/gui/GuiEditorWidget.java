@@ -1,6 +1,7 @@
 package fr.frinn.custommachinery.client.screen.creation.gui;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import com.mojang.blaze3d.platform.cursor.CursorType;
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import fr.frinn.custommachinery.api.client.IGuiElementRenderable;
 import fr.frinn.custommachinery.api.client.IGuiElementRenderableSupplier;
@@ -61,6 +62,8 @@ public class GuiEditorWidget extends AbstractWidget implements ContainerEventHan
     private Vector2d selectionBoxStart;
     @Nullable
     private GuiEventListener focused;
+    @Nullable
+    private CursorType cursor = null; //Null if no specific cursor is requested
 
     private static GridSettings gridSettings = new GridSettings(false, 10, 10, 0.5F);
     private static boolean showBackground = true;
@@ -71,6 +74,7 @@ public class GuiEditorWidget extends AbstractWidget implements ContainerEventHan
         baseElements.stream().sorted(Comparators.GUI_ELEMENTS_COMPARATOR.reversed()).forEach(this::addElement);
         this.configWidget = new ElementConfigWidget(this.getX() + this.getWidth(), this.getY(), 90, this.parent.ySize, this);
         this.configWidget.hide();
+        this.parent.addRenderableWidget(this.configWidget);
     }
 
     public void addElement(IGuiElement element) {
@@ -362,12 +366,12 @@ public class GuiEditorWidget extends AbstractWidget implements ContainerEventHan
         //Elements
         this.widgets.forEach(widget -> widget.extractRenderState(graphics, mouseX, mouseY, partialTick));
 
-        //Config panel
-        this.configWidget.extractWidgetRenderState(graphics, mouseX, mouseY, partialTick);
-
         //Pasting cursor
         if(this.pasting && this.isMouseOver(mouseX, mouseY))
-            Minecraft.getInstance().getWindow().selectCursor(CursorTypes.POINTING_HAND);
+            this.cursor = CursorTypes.POINTING_HAND;
+
+        if(this.cursor != null)
+            graphics.requestCursor(this.cursor);
     }
 
     @Override
@@ -435,10 +439,6 @@ public class GuiEditorWidget extends AbstractWidget implements ContainerEventHan
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleCLick) {
-        if(this.configWidget.isMouseOver(event.x(), event.y())) {
-            this.configWidget.mouseClicked(event, doubleCLick);
-            return true;
-        }
         if(!this.isMouseOver(event.x(), event.y()) || event.button() != 0)
             return false;
         if(this.pasting && !this.copied.isEmpty()) {
@@ -457,7 +457,7 @@ public class GuiEditorWidget extends AbstractWidget implements ContainerEventHan
                 guiTab.paste.active = false;
             this.selected.clear();
             this.setFocused(null);
-            Minecraft.getInstance().getWindow().selectCursor(CursorTypes.ARROW);
+            this.cursor = null;
             return true;
         }
 
@@ -483,10 +483,6 @@ public class GuiEditorWidget extends AbstractWidget implements ContainerEventHan
     @Override
     public boolean mouseReleased(MouseButtonEvent event) {
         this.setDragging(false);
-        if(this.configWidget.isMouseOver(event.x(), event.y())) {
-            this.configWidget.mouseReleased(event);
-            return true;
-        }
         if(this.selectionBoxStart != null) {
             ScreenRectangle selectionBox = new ScreenRectangle((int)Math.min(this.selectionBoxStart.x(), event.x()), (int)Math.min(this.selectionBoxStart.y(), event.y()), (int)Math.abs(this.selectionBoxStart.x() - event.x()), (int)Math.abs(this.selectionBoxStart.y() - event.y()));
             this.widgets.stream()
@@ -513,10 +509,6 @@ public class GuiEditorWidget extends AbstractWidget implements ContainerEventHan
 
     @Override
     public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
-        if(this.configWidget.isMouseOver(event.x(), event.y())) {
-            this.configWidget.mouseDragged(event, dragX, dragY);
-            return true;
-        }
         if(this.isDragging() && event.button() == 0) {
             if(this.getFocused() != null)
                 return this.getFocused().mouseDragged(event, dragX, dragY);
@@ -577,23 +569,17 @@ public class GuiEditorWidget extends AbstractWidget implements ContainerEventHan
                 this.memorizeChange(change);
             return true;
         }
-        if(this.getFocused() != null && this.getFocused().keyPressed(event))
-            return true;
-        return this.configWidget.keyPressed(event);
+        return this.getFocused() != null && this.getFocused().keyPressed(event);
     }
 
     @Override
     public boolean keyReleased(KeyEvent event) {
-        if(this.getFocused() != null && this.getFocused().keyReleased(event))
-            return true;
-        return this.configWidget.keyReleased(event);
+        return this.getFocused() != null && this.getFocused().keyReleased(event);
     }
 
     @Override
     public boolean charTyped(CharacterEvent event) {
-        if(this.getFocused() != null && this.getFocused().charTyped(event))
-            return true;
-        return this.configWidget.charTyped(event);
+        return this.getFocused() != null && this.getFocused().charTyped(event);
     }
 
     public class WidgetEditorWidget<T extends IGuiElement> extends AbstractWidget {
@@ -683,10 +669,10 @@ public class GuiEditorWidget extends AbstractWidget implements ContainerEventHan
             if(this.dragType != DragType.NONE)
                 return;
             switch (this.getDragType(mouseX, mouseY)) {
-                case LEFT_RESIZE, RIGHT_RESIZE -> Minecraft.getInstance().getWindow().selectCursor(CursorTypes.RESIZE_EW);
-                case UP_RESIZE, DOWN_RESIZE -> Minecraft.getInstance().getWindow().selectCursor(CursorTypes.RESIZE_NS);
-                case DEFAULT -> Minecraft.getInstance().getWindow().selectCursor(CursorTypes.RESIZE_ALL);
-                default -> Minecraft.getInstance().getWindow().selectCursor(CursorTypes.ARROW);
+                case LEFT_RESIZE, RIGHT_RESIZE -> GuiEditorWidget.this.cursor = CursorTypes.RESIZE_EW;
+                case UP_RESIZE, DOWN_RESIZE -> GuiEditorWidget.this.cursor = CursorTypes.RESIZE_NS;
+                case DEFAULT -> GuiEditorWidget.this.cursor = CursorTypes.RESIZE_ALL;
+                default -> GuiEditorWidget.this.cursor = null;
             }
         }
 
@@ -697,19 +683,19 @@ public class GuiEditorWidget extends AbstractWidget implements ContainerEventHan
                 case DEFAULT -> graphics.pose().translation(this.dragX, this.dragY);
                 case LEFT_RESIZE -> {
                     graphics.pose().translation(-this.getX() * -this.dragX / this.getWidth() + this.dragX, 0);
-                    graphics.pose().scale((float)(-this.dragX / this.getWidth()) + 1, 1.0F);
+                    graphics.pose().scale(-this.dragX / this.getWidth() + 1, 1.0F);
                 }
                 case RIGHT_RESIZE -> {
                     graphics.pose().translation(-this.getX() * this.dragX / this.getWidth(), 0);
-                    graphics.pose().scale((float)(this.dragX / this.getWidth()) + 1, 1.0F);
+                    graphics.pose().scale(this.dragX / this.getWidth() + 1, 1.0F);
                 }
                 case UP_RESIZE -> {
                     graphics.pose().translation(0, -this.getY() * -this.dragY / this.getHeight() + this.dragY);
-                    graphics.pose().scale(1.0F, (float)(-this.dragY / this.getHeight()) + 1);
+                    graphics.pose().scale(1.0F, -this.dragY / this.getHeight() + 1);
                 }
                 case DOWN_RESIZE -> {
                     graphics.pose().translation(0, -this.getY() * this.dragY / this.getHeight());
-                    graphics.pose().scale(1.0F, (float)(this.dragY / this.getHeight()) + 1);
+                    graphics.pose().scale(1.0F, this.dragY / this.getHeight() + 1);
                 }
             }
             boolean highlighted = false;
@@ -844,7 +830,7 @@ public class GuiEditorWidget extends AbstractWidget implements ContainerEventHan
             this.dragType = DragType.NONE;
             this.dragX = 0.0F;
             this.dragY = 0.0F;
-            Minecraft.getInstance().getWindow().selectCursor(CursorTypes.ARROW);
+            GuiEditorWidget.this.cursor = null;
         }
 
         @Override
