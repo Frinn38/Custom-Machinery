@@ -27,9 +27,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
+import java.util.HashMap;
 import java.util.List;
-import java.util.function.Function;
-import java.util.stream.Collectors;
+import java.util.Map;
 import java.util.stream.StreamSupport;
 
 public record StructureRequirement(BlockStructure structure, Action action) implements IRequirement<StructureMachineComponent> {
@@ -93,14 +93,27 @@ public record StructureRequirement(BlockStructure structure, Action action) impl
         info.addTooltip(Component.translatable("custommachinery.requirements.structure.info"));
         info.addTooltip(Component.translatable("custommachinery.requirements.structure.click"));
         info.addTooltipComponent(new StructureTooltipComponent(context.machine(), this.structure));
-        this.structure.pattern().stream().flatMap(List::stream).flatMap(s -> s.chars().mapToObj(c -> (char)c)).collect(Collectors.groupingBy(Function.identity(), Collectors.counting())).forEach((key, amount) -> {
-            List<BlockIngredient> ingredients = this.structure.keys().get(key);
-            if(ingredients != null && !ingredients.isEmpty() && amount > 0) {
+
+        Map<List<BlockIngredient>, Integer> map = new HashMap<>();
+        this.structure.keys().forEach((key, ingredients) -> {
+            long amount = this.structure.pattern().stream().flatMap(List::stream).flatMap(s -> s.chars().mapToObj(i -> (char)i)).filter(c -> c == key).count();
+            List<BlockIngredient> similarIngredients = map.keySet().stream()
+                    .filter(list -> list.stream().allMatch(ingredient -> ingredients.stream().anyMatch(ingredient2 -> ingredient2.sameBlock(ingredient))))
+                    .findFirst()
+                    .orElse(null);
+            if(similarIngredients == null)
+                map.put(ingredients, (int)amount);
+            else
+                map.put(similarIngredients, map.get(similarIngredients) + (int)amount);
+        });
+        map.forEach((ingredients, amount) -> {
+            if(!ingredients.isEmpty() && amount > 0) {
                 Component block = Component.translatable("custommachinery.requirements.structure.list", amount, Utils.blockIngredientName(ingredients).withStyle(ChatFormatting.GOLD));
                 info.addTooltip(Component.literal("✓").withStyle(ChatFormatting.GREEN).append(block), ((player, advancedTooltips) -> hasBlockItem(player, ingredients, amount)));
-                info.addTooltip(Component.literal("  ").append(block), ((player, advancedTooltips) -> !hasBlockItem(player, ingredients, amount)));
+                info.addTooltip(Component.literal(" ").append(block), ((player, advancedTooltips) -> !hasBlockItem(player, ingredients, amount)));
             }
         });
+
         switch(this.action) {
             case BREAK -> info.addTooltip(Component.translatable("custommachinery.requirements.structure.break").withStyle(ChatFormatting.DARK_RED));
             case DESTROY -> info.addTooltip(Component.translatable("custommachinery.requirements.structure.destroy").withStyle(ChatFormatting.DARK_RED));

@@ -51,7 +51,7 @@ public class PartialBlockState implements Predicate<BlockInWorld> {
         }
     };
 
-    public static final PartialBlockState MACHINE = machine(CustomMachine.DUMMY_ID);
+    public static final PartialBlockState MACHINE = machine(Direction.SOUTH, CustomMachine.DUMMY_ID);
 
     public static final NamedCodec<PartialBlockState> CODEC = NamedCodec.STRING.comapFlatMap(s -> {
         try {
@@ -67,18 +67,18 @@ public class PartialBlockState implements Predicate<BlockInWorld> {
         return new PartialBlockState(result.blockState(), Lists.newArrayList(result.properties().keySet()), result.nbt());
     }
 
-    public static PartialBlockState machine(Identifier machineId) {
+    public static PartialBlockState machine(Direction facing, Identifier machineId) {
         BlockState state;
         CompoundTag nbt;
         if(CustomMachinery.CUSTOM_BLOCK_MACHINES.containsKey(machineId)) {
-            state = CustomMachinery.CUSTOM_BLOCK_MACHINES.get(machineId).defaultBlockState();
+            state = CustomMachinery.CUSTOM_BLOCK_MACHINES.get(machineId).defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, facing);
             nbt = null;
         } else {
-            state = CMRegistration.CUSTOM_MACHINE_BLOCK.get().defaultBlockState();
+            state = CMRegistration.CUSTOM_MACHINE_BLOCK.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, facing);
             nbt = new CompoundTag();
             nbt.putString("machineID", machineId.toString());
         }
-        return new PartialBlockState(state, Collections.emptyList(), nbt) {
+        return new PartialBlockState(state, Collections.singletonList(BlockStateProperties.HORIZONTAL_FACING), nbt) {
             @Override
             public boolean test(BlockInWorld cachedBlockInfo) {
                 return cachedBlockInfo.getState().getBlock() instanceof CustomMachineBlock;
@@ -86,7 +86,7 @@ public class PartialBlockState implements Predicate<BlockInWorld> {
 
             @Override
             public String toString() {
-                return "MACHINE";
+                return machineId == CustomMachine.DUMMY_ID ? "MACHINE" : super.toString();
             }
         };
     }
@@ -200,5 +200,10 @@ public class PartialBlockState implements Predicate<BlockInWorld> {
         if(!new HashSet<>(this.properties).containsAll(other.properties) || !new HashSet<>(other.properties).containsAll(this.properties))
             return false;
         return NbtUtils.compareNbt(this.nbt, other.nbt, true);
+    }
+
+    @Override
+    public int hashCode() {
+        return this.blockState.hashCode() + this.properties.hashCode() + (this.nbt != null ? this.nbt.hashCode() : 0);
     }
 }

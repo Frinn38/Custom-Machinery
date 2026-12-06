@@ -6,7 +6,6 @@ import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.DataResult;
 import fr.frinn.custommachinery.api.codec.NamedCodec;
 import fr.frinn.custommachinery.impl.codec.DefaultCodecs;
-import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
@@ -38,9 +37,9 @@ public record BlockIngredient(boolean not, @Nullable PartialBlockState state, @N
         } catch (CommandSyntaxException e) {
             return DataResult.error(e::getMessage);
         }
-    }, BlockIngredient::serialize, "Block ingredient");
+    }, BlockIngredient::toString, "Block ingredient");
 
-    public static final NamedCodec<BlockIngredient> CODEC = NamedCodec.either(MAP_CODEC, STRING_CODEC).xmap(either -> either.map(Function.identity(), Function.identity()), Either::left, "Block ingredient");
+    public static final NamedCodec<BlockIngredient> CODEC = NamedCodec.either(MAP_CODEC, STRING_CODEC).xmap(either -> either.map(Function.identity(), Function.identity()), Either::right, "Block ingredient");
 
     public static final BlockIngredient AIR = new BlockIngredient(false, PartialBlockState.AIR, null);
     public static final BlockIngredient ANY = new BlockIngredient(false, PartialBlockState.ANY, null);
@@ -104,6 +103,16 @@ public record BlockIngredient(boolean not, @Nullable PartialBlockState state, @N
         return false;
     }
 
+    public boolean sameBlock(BlockIngredient other) {
+        if(this.not != other.not)
+            return false;
+        if(this.tag != other.tag)
+            return false;
+        if(this.state != null && other.state != null)
+            return this.state.getBlockState().getBlock() == other.state.getBlockState().getBlock();
+        return false;
+    }
+
     public BlockIngredient rotate(Rotation rotation) {
         if(this.state != null && this != ANY && this != MACHINE && this != AIR)
             return new BlockIngredient(this.not, this.state.rotate(rotation), this.tag);
@@ -118,17 +127,6 @@ public record BlockIngredient(boolean not, @Nullable PartialBlockState state, @N
             return BuiltInRegistries.BLOCK.get(this.tag).map(named -> named.stream().map(holder -> new PartialBlockState(holder.value())).toList()).orElse(Collections.emptyList());
 
         return Collections.emptyList();
-    }
-
-    public String serialize() {
-        StringBuilder builder = new StringBuilder();
-        if(this.not)
-            builder.append('!');
-        if(this.state != null)
-            return builder.append(BlockStateParser.serialize(this.state.getBlockState())).toString();
-        if(this.tag != null)
-            return builder.append('#').append(this.tag.location()).toString();
-        return "ERROR";
     }
 
     @Override

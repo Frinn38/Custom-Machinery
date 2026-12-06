@@ -6,6 +6,7 @@ import com.mojang.blaze3d.vertex.QuadInstance;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import fr.frinn.custommachinery.api.machine.ICustomMachine;
+import fr.frinn.custommachinery.client.render.FakeClientLevel;
 import fr.frinn.custommachinery.client.screen.pip.StructurePIPRenderer.StructureRenderState;
 import fr.frinn.custommachinery.common.config.CMConfig;
 import fr.frinn.custommachinery.common.util.BlockIngredient;
@@ -15,24 +16,22 @@ import fr.frinn.custommachinery.common.util.PartialBlockState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.pip.PictureInPictureRenderer;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.MultiBufferSource.BufferSource;
-import net.minecraft.client.renderer.Sheets;
-import net.minecraft.client.renderer.block.BlockAndTintGetter;
+import net.minecraft.client.renderer.block.BlockQuadOutput;
+import net.minecraft.client.renderer.block.ModelBlockRenderer;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
-import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.gui.pip.PictureInPictureRenderState;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix3x2f;
 import org.joml.Vector2f;
 import org.joml.Vector3f;
-
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * Renders a whole multiblock structure (a map of positions to block models) in a gui, rotated around its center.
@@ -66,31 +65,40 @@ public class StructurePIPRenderer extends PictureInPictureRenderer<StructureRend
         pose.mulPose(Axis.YP.rotation(yaw));
         pose.translate(-center.x, -center.y, -center.z);
 
-        QuadInstance quadInstance = new QuadInstance();
-        List<BlockStateModelPart> parts = new ArrayList<>();
-        RandomSource random = RandomSource.create();
+        FakeClientLevel fakeLevel = new FakeClientLevel(Minecraft.getInstance());
+        ModelBlockRenderer blockRenderer = new ModelBlockRenderer(true, true, Minecraft.getInstance().getBlockColors());
 
         state.structure.getBlocks(Direction.NORTH).forEach((pos, ingredients) -> {
-            PartialBlockState blockState;
+            PartialBlockState partialBlockState;
             if(ingredients.size() == 1 && ingredients.getFirst() == BlockIngredient.MACHINE)
-                blockState = PartialBlockState.machine(state.machine.getId());
+                partialBlockState = PartialBlockState.machine(Direction.NORTH, state.machine.getId());
             else
-                blockState = this.timer.getOrDefault(ingredients.stream().flatMap(ingredient -> ingredient.getAll().stream()).toList(), PartialBlockState.AIR);
+                partialBlockState = this.timer.getOrDefault(ingredients.stream().flatMap(ingredient -> ingredient.getAll().stream()).toList(), PartialBlockState.AIR);
 
-            BlockStateModel model = Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(blockState.getBlockState());
-            parts.clear();
-            model.collectParts(BlockAndTintGetter.EMPTY, BlockPos.ZERO, blockState.getBlockState(), random, parts);
-            VertexConsumer consumer = this.bufferSource.getBuffer(model.hasMaterialFlag(BakedQuad.FLAG_TRANSLUCENT) ? Sheets.translucentBlockSheet() : Sheets.cutoutBlockSheet());
-            pose.pushPose();
-            pose.translate(pos.getX(), pos.getY(), pos.getZ());
-            for(BlockStateModelPart part : parts) {
-                for(Direction side : Direction.values())
-                    part.getQuads(side).forEach(quad -> consumer.putBakedQuad(pose.last(), quad, quadInstance));
-                part.getQuads(null).forEach(quad -> consumer.putBakedQuad(pose.last(), quad, quadInstance));
-            }
-            pose.popPose();
+            if(partialBlockState == PartialBlockState.ANY || partialBlockState.getBlockState().isAir())
+                return;
+
+            fakeLevel.setPartialBlockState(pos, partialBlockState);
+            BlockState blockState = fakeLevel.getBlockState(pos);
+
+            BlockStateModel model = Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(blockState);
+            BlockQuadOutput output = (x, y, z, quad, instance) -> putBakedQuad(pose, bufferSource, pos.getX(), pos.getY(), pos.getZ(), quad, instance, quad.materialInfo().layer());
+            blockRenderer.tesselateBlock(output, 0, 0, 0, fakeLevel, pos, blockState, model, 42L);
         });
         this.bufferSource.endBatch();
+    }
+
+    private static void putBakedQuad(PoseStack poseStack, MultiBufferSource.BufferSource bufferSource, float x, float y, float z, BakedQuad quad, QuadInstance instance, ChunkSectionLayer layer) {
+        poseStack.pushPose();
+        poseStack.translate(x, y, z);
+
+        VertexConsumer buffer = bufferSource.getBuffer(switch (layer) {
+            case SOLID -> RenderTypes.solidMovingBlock();
+            case CUTOUT -> RenderTypes.cutoutMovingBlock();
+            case TRANSLUCENT -> RenderTypes.translucentMovingBlock();
+        });
+        buffer.putBakedQuad(poseStack.last(), quad, instance);
+        poseStack.popPose();
     }
 
     @Override

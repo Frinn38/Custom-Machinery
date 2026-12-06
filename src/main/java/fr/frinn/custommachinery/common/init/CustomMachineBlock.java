@@ -184,7 +184,11 @@ public class CustomMachineBlock extends Block implements EntityBlock {
     @Nullable
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-        return new CustomMachineTile(pos, state);
+        CustomMachineTile be = new CustomMachineTile(pos, state);
+        Identifier id = CustomMachinery.CUSTOM_BLOCK_MACHINES.inverse().get(this);
+        if(id != null)
+            be.setId(id);
+        return be;
     }
 
     @Nullable

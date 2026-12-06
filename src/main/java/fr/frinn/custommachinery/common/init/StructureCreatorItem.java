@@ -7,6 +7,7 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.mojang.serialization.JsonOps;
+import fr.frinn.custommachinery.api.machine.MachineTile;
 import fr.frinn.custommachinery.common.util.BlockIngredient;
 import fr.frinn.custommachinery.common.util.BlockStructure;
 import fr.frinn.custommachinery.common.util.PartialBlockState;
@@ -26,6 +27,7 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.AABB;
@@ -119,20 +121,19 @@ public class StructureCreatorItem extends Item {
 
     private void finishStructure(ItemStack stack, BlockPos machinePos, Direction machineFacing, ServerPlayer player) {
         List<BlockPos> blocks = getSelectedBlocks(stack);
-        blocks.add(machinePos);
         if(blocks.size() <= 1) {
             player.sendSystemMessage(Component.translatable("custommachinery.structure_creator.no_blocks"));
             return;
         }
-        Level world = player.level();
+        Level level = player.level();
 
-        PartialBlockState[][][] states = getStructureArray(blocks, machineFacing, world);
+        PartialBlockState[][][] states = getStructureArray(blocks, machinePos, machineFacing, level);
         HashBiMap<Character, List<BlockIngredient>> keys = HashBiMap.create();
         AtomicInteger charIndex = new AtomicInteger(97);
         Arrays.stream(states)
                 .flatMap(Arrays::stream)
                 .flatMap(Arrays::stream)
-                .filter(state -> !(state.getBlockState().getBlock() instanceof CustomMachineBlock) && state != PartialBlockState.ANY)
+                .filter(state -> state != PartialBlockState.MACHINE && state != PartialBlockState.ANY)
                 .distinct()
                 .forEach(state -> {
                     if(charIndex.get() == 109) charIndex.incrementAndGet(); //Avoid 'm' as it's reserved for the machine.
@@ -146,7 +147,7 @@ public class StructureCreatorItem extends Item {
                 StringBuilder row = new StringBuilder();
                 for (PartialBlockState state : rowStates) {
                     char key;
-                    if (state.getBlockState().getBlock() instanceof CustomMachineBlock)
+                    if (state == PartialBlockState.MACHINE)
                         key = 'm';
                     else if (state == PartialBlockState.ANY)
                         key = ' ';
@@ -177,13 +178,14 @@ public class StructureCreatorItem extends Item {
         player.sendSystemMessage(message);
     }
 
-    private PartialBlockState[][][] getStructureArray(List<BlockPos> blocks, Direction machineFacing, Level world) {
-        int minX = blocks.stream().mapToInt(BlockPos::getX).min().orElseThrow(IllegalStateException::new);
-        int maxX = blocks.stream().mapToInt(BlockPos::getX).max().orElseThrow(IllegalStateException::new);
-        int minY = blocks.stream().mapToInt(BlockPos::getY).min().orElseThrow(IllegalStateException::new);
-        int maxY = blocks.stream().mapToInt(BlockPos::getY).max().orElseThrow(IllegalStateException::new);
-        int minZ = blocks.stream().mapToInt(BlockPos::getZ).min().orElseThrow(IllegalStateException::new);
-        int maxZ = blocks.stream().mapToInt(BlockPos::getZ).max().orElseThrow(IllegalStateException::new);
+    private PartialBlockState[][][] getStructureArray(List<BlockPos> blocks, BlockPos machinePos, Direction machineFacing, Level level) {
+        blocks.add(machinePos);
+        int minX = blocks.stream().mapToInt(BlockPos::getX).min().orElse(0);
+        int maxX = blocks.stream().mapToInt(BlockPos::getX).max().orElse(0);
+        int minY = blocks.stream().mapToInt(BlockPos::getY).min().orElse(0);
+        int maxY = blocks.stream().mapToInt(BlockPos::getY).max().orElse(0);
+        int minZ = blocks.stream().mapToInt(BlockPos::getZ).min().orElse(0);
+        int maxZ = blocks.stream().mapToInt(BlockPos::getZ).max().orElse(0);
         PartialBlockState[][][] states;
         if(machineFacing.getAxis() == Direction.Axis.X)
             states = new PartialBlockState[maxY - minY + 1][maxX - minX + 1][maxZ - minZ + 1];
@@ -192,21 +194,39 @@ public class StructureCreatorItem extends Item {
         AABB box = new AABB(minX, minY, minZ, maxX, maxY, maxZ);
         Map<BlockState, PartialBlockState> cache = new HashMap<>();
         BlockPos.betweenClosedStream(box).forEach(p -> {
-            BlockState state = world.getBlockState(p);
+            BlockState state = level.getBlockState(p);
             PartialBlockState partial;
             if(!blocks.contains(p))
                 partial = PartialBlockState.ANY;
+            else if(p.equals(machinePos))
+                partial = PartialBlockState.MACHINE;
+            else if(level.getBlockEntity(p) instanceof MachineTile tile)
+                partial = PartialBlockState.machine(state.getValue(BlockStateProperties.HORIZONTAL_FACING), tile.getId());
             else if(cache.containsKey(state))
                 partial = cache.get(state);
             else {
-                partial = new PartialBlockState(state, Lists.newArrayList(state.getProperties()), Optional.ofNullable(world.getBlockEntity(p)).map(be -> be.saveWithFullMetadata(world.registryAccess())).orElse(null));
+                partial = new PartialBlockState(state, Lists.newArrayList(state.getProperties()), Optional.ofNullable(level.getBlockEntity(p)).map(be -> be.saveWithFullMetadata(level.registryAccess())).orElse(null));
                 cache.put(state, partial);
             }
+
+            //Rotate the structure to default machine facing SOUTH
             switch (machineFacing) {
-                case EAST -> states[p.getY() - minY][p.getX() - minX][maxZ - p.getZ()] = partial;
-                case WEST -> states[p.getY() - minY][maxX - p.getX()][p.getZ() - minZ] = partial;
+                case EAST -> {
+                    if(partial != PartialBlockState.MACHINE)
+                        partial = partial.rotate(Rotation.CLOCKWISE_90);
+                    states[p.getY() - minY][p.getX() - minX][maxZ - p.getZ()] = partial;
+                }
+                case WEST -> {
+                    if(partial != PartialBlockState.MACHINE)
+                        partial = partial.rotate(Rotation.COUNTERCLOCKWISE_90);
+                    states[p.getY() - minY][maxX - p.getX()][p.getZ() - minZ] = partial;
+                }
+                case NORTH -> {
+                    if(partial != PartialBlockState.MACHINE)
+                        partial = partial.rotate(Rotation.CLOCKWISE_180);
+                    states[p.getY() - minY][maxZ - p.getZ()][maxX - p.getX()] = partial;
+                }
                 case SOUTH -> states[p.getY() - minY][p.getZ() - minZ][p.getX() - minX] = partial;
-                case NORTH -> states[p.getY() - minY][maxZ - p.getZ()][maxX - p.getX()] = partial;
             }
         });
         return states;

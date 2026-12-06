@@ -21,7 +21,7 @@ import java.util.Map;
 
 public class BlockStructure {
 
-    public static final NamedCodec<List<List<String>>> PATTERN_CODEC = NamedCodec.STRING.forcedListOf().forcedListOf();
+    public static final NamedCodec<List<List<String>>> PATTERN_CODEC = NamedCodec.STRING.forcedListOf().forcedListOf("Structure pattern");
     public static final NamedCodec<Map<Character, List<BlockIngredient>>> KEYS_CODEC = NamedCodec.unboundedMap(DefaultCodecs.CHARACTER, BlockIngredient.CODEC.listOf(), "Structure keys");
     public static final NamedMapCodec<BlockStructure> CODEC = NamedCodec.record(builderInstance ->
             builderInstance.group(
@@ -112,17 +112,17 @@ public class BlockStructure {
 
     public static class Builder {
 
-
-
         private static final Joiner COMMA_JOIN = Joiner.on(",");
+        private static final Map<Character, List<BlockIngredient>> DEFAULT_KEYS = Map.of(' ', List.of(BlockIngredient.ANY), 'm', List.of(BlockIngredient.MACHINE));
+
         private final List<List<String>> pattern = Lists.newArrayList();
         private final Map<Character, List<BlockIngredient>> keys = Maps.newHashMap();
+
         private int aisleHeight;
         private int rowWidth;
 
         private Builder() {
-            this.keys.put(' ', List.of(BlockIngredient.ANY));
-            this.keys.put('m', List.of(BlockIngredient.MACHINE));
+            this.keys.putAll(DEFAULT_KEYS);
         }
 
         /**
@@ -176,6 +176,8 @@ public class BlockStructure {
                     }
                 }
             }
+            //Remove default keys, or they will be serialized by the codec.
+            DEFAULT_KEYS.forEach(this.keys::remove);
             return new BlockStructure(Collections.unmodifiableMap(blocks), Collections.unmodifiableList(this.pattern), Collections.unmodifiableMap(this.keys));
         }
 
