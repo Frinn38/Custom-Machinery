@@ -17,6 +17,7 @@ import net.minecraft.client.gui.layouts.GridLayout.RowHelper;
 import net.minecraft.client.gui.layouts.LayoutSettings;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.ARGB;
+import org.jspecify.annotations.Nullable;
 
 public class ElementConfigWidget extends GroupWidget {
 
@@ -28,6 +29,7 @@ public class ElementConfigWidget extends GroupWidget {
     private final IntegerEditBox yPos;
     private final IntegerEditBox width;
     private final IntegerEditBox height;
+    @Nullable
     private WidgetEditorWidget<?> widget = null;
 
     public ElementConfigWidget(int x, int y, int width, int height, GuiEditorWidget parent) {
@@ -43,7 +45,7 @@ public class ElementConfigWidget extends GroupWidget {
         this.title = row.addChild(new StringWidget(width - 10, Minecraft.getInstance().font.lineHeight, Component.literal("Dummy"), Minecraft.getInstance().font), 2);
 
         //Config
-        Button config = row.addChild(Button.builder(Component.translatable("custommachinery.gui.creation.gui.config"), button -> {
+        row.addChild(Button.builder(Component.translatable("custommachinery.gui.creation.gui.config"), button -> {
             if (this.widget != null)
                 this.parent.config(widget);
         }).size(80, 20).tooltip(Tooltip.create(Component.translatable("custommachinery.gui.creation.gui.config"))).build(), 2);

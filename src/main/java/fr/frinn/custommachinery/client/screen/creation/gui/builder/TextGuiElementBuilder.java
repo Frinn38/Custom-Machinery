@@ -57,16 +57,13 @@ public class TextGuiElementBuilder implements IGuiElementBuilder<TextGuiElement>
         }
 
         @Override
-        public void addWidgets(RowHelper row) {
-            row.addChild(new StringWidget(Component.translatable("custommachinery.gui.creation.gui.text.text"), this.font));
-            this.text = row.addChild(new ComponentEditBox(0, 0, 100, 20, Component.translatable("custommachinery.gui.creation.gui.text.text")));
+        public void addWidgets(PropertiesListBuilder builder) {
+            this.text = builder.addProperty(Component.translatable("custommachinery.gui.creation.gui.text.text"), new ComponentEditBox(0, 0, 100, 20, Component.translatable("custommachinery.gui.creation.gui.text.text")));
             if(this.baseElement != null)
                 this.text.setComponent(this.baseElement.getText());
-            row.addChild(new StringWidget(Component.translatable("custommachinery.gui.creation.gui.text.alignment"), this.font));
-            this.alignment = row.addChild(CycleButton.builder(alignment -> Component.literal(alignment.toString()), this.baseElement == null ? Alignment.LEFT : this.baseElement.getAlignment()).withValues(Alignment.values()).displayOnlyValue().create(0, 0, 100, 20, Component.translatable("custommachinery.gui.creation.gui.text.alignment")));
-            this.addPriority(row);
-            row.addChild(new StringWidget(Component.translatable("custommachinery.gui.creation.gui.text.jei"), this.font));
-            this.showInJei = row.addChild(Checkbox.builder(Component.translatable("custommachinery.gui.creation.gui.text.jei"), this.font).selected(this.baseElement != null && this.baseElement.showInJei()).build());
+            this.alignment = builder.addCycle(Component.translatable("custommachinery.gui.creation.gui.text.alignment"), alignment -> Component.literal(alignment.toString()), this.baseElement == null ? Alignment.LEFT : this.baseElement.getAlignment(), Alignment.values());
+            builder.addPriority();
+            this.showInJei = builder.addCheckBox(Component.translatable("custommachinery.gui.creation.gui.text.jei"), this.baseElement != null && this.baseElement.showInJei());
         }
     }
 }

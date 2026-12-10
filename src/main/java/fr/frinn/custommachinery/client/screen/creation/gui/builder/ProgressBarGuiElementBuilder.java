@@ -72,21 +72,16 @@ public class ProgressBarGuiElementBuilder implements IGuiElementBuilder<Progress
         }
 
         @Override
-        public void addWidgets(RowHelper row) {
-            this.addTexture(row, Component.translatable("custommachinery.gui.creation.gui.empty"), texture -> this.emptyTexture = texture, this.emptyTexture);
-            this.addTexture(row, Component.translatable("custommachinery.gui.creation.gui.filled"), texture -> this.filledTexture = texture, this.filledTexture);
-            this.addPriority(row);
+        public void addWidgets(PropertiesListBuilder builder) {
+            builder.addEmptyTexture(texture -> this.emptyTexture = texture, this.emptyTexture);
+            builder.addFilledTexture(texture -> this.filledTexture = texture, this.filledTexture);
+            builder.addPriority();
             this.baseOrientation = this.baseElement == null ? Orientation.RIGHT : this.baseElement.getDirection();
-            row.addChild(new StringWidget(Component.translatable("custommachinery.gui.creation.gui.progress.orientation"), this.font));
-            this.orientation = row.addChild(CycleButton.builder(orientation -> Component.literal(orientation.toString()), this.baseOrientation).withValues(Orientation.values()).displayOnlyValue().create(0, 0, 100, 20, Component.translatable("custommachinery.gui.creation.gui.progress.orientation"), this::changeOrientation));
-            row.addChild(new StringWidget(Component.translatable("custommachinery.gui.creation.gui.progress.start"), this.font));
-            row.addChild(DoubleSlider.builder().bounds(-1, 1).defaultValue(this.start).displayOnlyValue().setResponder(value -> this.start = value.floatValue()).create(0, 0, 100, 20, Component.empty()));
-            row.addChild(new StringWidget(Component.translatable("custommachinery.gui.creation.gui.progress.end"), this.font));
-            row.addChild(DoubleSlider.builder().bounds(0, 2).defaultValue(this.end).displayOnlyValue().setResponder(value -> this.end = value.floatValue()).create(0, 0, 100, 20, Component.empty()));
-            row.addChild(new StringWidget(Component.translatable("custommachinery.gui.creation.gui.progress.core"), this.font));
-            row.addChild(IntegerSlider.builder().bounds(1, 16).defaultValue(this.core).displayOnlyValue().setResponder(value -> this.core = value).create(0, 0, 100, 20, Component.empty()));
-            row.addChild(new StringWidget(Component.translatable("custommachinery.gui.creation.gui.progress.unit"), this.font));
-            this.unit = row.addChild(CycleButton.builder(unit -> Component.literal(unit.toString()), this.baseElement == null ? Unit.TICKS : this.baseElement.getUnit()).withValues(Unit.values()).create(0, 0, 100, 20, Component.translatable("custommachinery.gui.creation.gui.progress.unit")));
+            this.orientation = builder.addProperty(Component.translatable("custommachinery.gui.creation.gui.progress.orientation"), CycleButton.builder(orientation -> Component.literal(orientation.toString()), this.baseOrientation).withValues(Orientation.values()).displayOnlyValue().create(0, 0, 100, 20, Component.translatable("custommachinery.gui.creation.gui.progress.orientation"), this::changeOrientation));
+            builder.addProperty(Component.translatable("custommachinery.gui.creation.gui.progress.start"), DoubleSlider.builder().bounds(-1, 1).defaultValue(this.start).displayOnlyValue().setResponder(value -> this.start = value.floatValue()).create(0, 0, 100, 20, Component.empty()));
+            builder.addProperty(Component.translatable("custommachinery.gui.creation.gui.progress.end"), DoubleSlider.builder().bounds(0, 2).defaultValue(this.end).displayOnlyValue().setResponder(value -> this.end = value.floatValue()).create(0, 0, 100, 20, Component.empty()));
+            builder.addProperty(Component.translatable("custommachinery.gui.creation.gui.progress.core"), IntegerSlider.builder().bounds(1, 16).defaultValue(this.core).displayOnlyValue().setResponder(value -> this.core = value).create(0, 0, 100, 20, Component.empty()));
+            this.unit = builder.addCycle(Component.translatable("custommachinery.gui.creation.gui.progress.unit"), unit -> Component.literal(unit.toString()), this.baseElement == null ? Unit.TICKS : this.baseElement.getUnit(), Unit.values());
         }
 
         private void changeOrientation(CycleButton<Orientation> button, Orientation orientation) {

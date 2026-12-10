@@ -60,12 +60,11 @@ public class FuelGuiElementBuilder implements IGuiElementBuilder<FuelGuiElement>
         }
 
         @Override
-        public void addWidgets(RowHelper row) {
-            this.addTexture(row, Component.translatable("custommachinery.gui.creation.gui.empty"), texture -> this.textureEmpty = texture, this.textureEmpty);
-            this.addTexture(row, Component.translatable("custommachinery.gui.creation.gui.filled"), texture -> this.textureFilled = texture, this.textureFilled);
-            this.addPriority(row);
-            row.addChild(new StringWidget(Component.translatable("custommachinery.gui.creation.gui.bar.orientation"), this.font));
-            this.orientation = row.addChild(CycleButton.builder(orientation -> Component.literal(orientation.name()), this.baseElement != null ? this.baseElement.getOrientation() : Orientation.TOP).withValues(Orientation.values()).displayOnlyValue().create(0, 0, 100, 20, Component.translatable("custommachinery.gui.creation.gui.bar.orientation")));
+        public void addWidgets(PropertiesListBuilder builder) {
+            builder.addEmptyTexture(texture -> this.textureEmpty = texture, this.textureEmpty);
+            builder.addFilledTexture(texture -> this.textureFilled = texture, this.textureFilled);
+            builder.addPriority();
+            this.orientation = builder.addOrientation(this.baseElement != null ? this.baseElement.getOrientation() : Orientation.TOP);
         }
     }
 }

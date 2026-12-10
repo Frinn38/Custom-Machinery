@@ -45,9 +45,9 @@ public class PlayerInventoryGuiElementBuilder implements IGuiElementBuilder<Play
         }
 
         @Override
-        public void addWidgets(RowHelper row) {
-            this.addTexture(row, Component.translatable("custommachinery.gui.creation.gui.texture"), this.properties::setTexture, this.baseElement != null ? this.baseElement.getTexture() : PlayerInventoryGuiElement.BASE_TEXTURE);
-            this.addPriority(row);
+        public void addWidgets(PropertiesListBuilder builder) {
+            builder.addDefaultTexture(this.properties::setTexture, this.baseElement != null ? this.baseElement.getTexture() : PlayerInventoryGuiElement.BASE_TEXTURE);
+            builder.addPriority();
         }
     }
 }

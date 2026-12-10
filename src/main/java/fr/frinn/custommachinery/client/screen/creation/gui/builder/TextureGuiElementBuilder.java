@@ -55,14 +55,12 @@ public class TextureGuiElementBuilder implements IGuiElementBuilder<TextureGuiEl
         }
 
         @Override
-        public void addWidgets(RowHelper row) {
-            this.addTexture(row, Component.translatable("custommachinery.gui.creation.gui.texture"), this.properties::setTexture, this.properties.getTexture());
-            this.addTexture(row, Component.translatable("custommachinery.gui.creation.gui.texture_hovered"), this.properties::setTextureHovered, this.properties.getTextureHovered());
-            this.addPriority(row);
-            row.addChild(new StringWidget(Component.translatable("custommachinery.gui.creation.gui.text.jei"), this.font));
-            this.jei = row.addChild(Checkbox.builder(Component.translatable("custommachinery.gui.creation.gui.text.jei"), this.font).selected(this.baseElement != null && this.baseElement.showInJei()).build());
-            row.addChild(new StringWidget(Component.translatable("custommachinery.gui.creation.gui.texture.zlevel"), this.font));
-            this.zLevel = row.addChild(IntegerSlider.builder().bounds(-1000, 1000).defaultValue(this.baseElement != null ? this.baseElement.getZLevel() : 0).displayOnlyValue().create(0, 0, 100, 20, Component.empty()));
+        public void addWidgets(PropertiesListBuilder builder) {
+            builder.addDefaultTexture(this.properties::setTexture, this.properties.getTexture());
+            builder.addHoveredTexture(this.properties::setTextureHovered, this.properties.getTextureHovered());
+            builder.addPriority();
+            this.jei = builder.addCheckBox(Component.translatable("custommachinery.gui.creation.gui.text.jei"), this.baseElement != null && this.baseElement.showInJei());
+            this.zLevel = builder.addProperty(Component.translatable("custommachinery.gui.creation.gui.texture.zlevel"), IntegerSlider.builder().bounds(-1000, 1000).defaultValue(this.baseElement != null ? this.baseElement.getZLevel() : 0).displayOnlyValue().create(0, 0, 100, 20, Component.empty()));
             this.zLevel.setTooltip(Tooltip.create(Component.translatable("custommachinery.gui.creation.gui.texture.zlevel.tooltip")));
         }
     }

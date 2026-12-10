@@ -55,14 +55,12 @@ public class ExperienceGuiElementBuilder implements IGuiElementBuilder<Experienc
         }
 
         @Override
-        public void addWidgets(RowHelper row) {
-            this.addTexture(row, Component.translatable("custommachinery.gui.creation.gui.texture"), this.properties::setTexture, this.baseElement != null ? this.baseElement.getTexture() : ExperienceGuiElement.BASE_TEXTURE);
-            this.addTexture(row, Component.translatable("custommachinery.gui.creation.gui.texture_hovered"), this.properties::setTextureHovered, this.baseElement != null ? this.baseElement.getTextureHovered() : ExperienceGuiElement.BASE_TEXTURE_HOVERED);
-            this.addPriority(row);
-            row.addChild(new StringWidget(Component.translatable("custommachinery.gui.creation.gui.experience.display_mode"), this.font));
-            this.displayMode = row.addChild(CycleButton.builder(display -> Component.literal(display.name()), this.baseElement != null ? this.baseElement.getDisplayMode() : DisplayMode.LEVEL).withValues(DisplayMode.values()).displayOnlyValue().create(0, 0, 100, 20, Component.translatable("custommachinery.gui.creation.gui.experience.display_mode")));
-            row.addChild(new StringWidget(Component.translatable("custommachinery.gui.creation.gui.experience.mode"), this.font));
-            this.mode = row.addChild(CycleButton.builder(mode -> Component.literal(mode.name()), this.baseElement != null ? this.baseElement.getMode() : Mode.DISPLAY_BAR).withValues(Mode.values()).displayOnlyValue().create(0, 0, 100, 20, Component.translatable("custommachinery.gui.creation.gui.experience.mode")));
+        public void addWidgets(PropertiesListBuilder builder) {
+            builder.addDefaultTexture(this.properties::setTexture, this.baseElement != null ? this.baseElement.getTexture() : ExperienceGuiElement.BASE_TEXTURE);
+            builder.addHoveredTexture(this.properties::setTextureHovered, this.baseElement != null ? this.baseElement.getTextureHovered() : ExperienceGuiElement.BASE_TEXTURE_HOVERED);
+            builder.addPriority();
+            this.displayMode = builder.addCycle(Component.translatable("custommachinery.gui.creation.gui.experience.display_mode"), display -> Component.literal(display.name()), this.baseElement != null ? this.baseElement.getDisplayMode() : DisplayMode.LEVEL, DisplayMode.values());
+            this.mode = builder.addCycle(Component.translatable("custommachinery.gui.creation.gui.experience.mode"), mode -> Component.literal(mode.name()), this.baseElement != null ? this.baseElement.getMode() : Mode.DISPLAY_BAR, Mode.values());
         }
     }
 }

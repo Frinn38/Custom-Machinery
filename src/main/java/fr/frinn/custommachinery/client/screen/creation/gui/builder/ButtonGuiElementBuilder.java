@@ -86,24 +86,20 @@ public class ButtonGuiElementBuilder implements IGuiElementBuilder<ButtonGuiElem
         }
 
         @Override
-        public void addWidgets(RowHelper row) {
-            this.addTexture(row, Component.translatable("custommachinery.gui.creation.gui.texture"), this.properties::setTexture, this.baseElement != null ? this.baseElement.getTexture() : ButtonGuiElement.BASE_TEXTURE);
-            this.addTexture(row, Component.translatable("custommachinery.gui.creation.gui.texture_hovered"), this.properties::setTextureHovered, this.baseElement != null ? this.baseElement.getTextureHovered() : ButtonGuiElement.BASE_TEXTURE_HOVERED);
-            this.addTexture(row, Component.translatable("custommachinery.gui.creation.gui.button.texture_toggle"), texture -> this.textureToggle = texture, this.textureToggle);
-            this.addTexture(row, Component.translatable("custommachinery.gui.creation.gui.button.texture_toggle_hovered"), texture -> this.textureToggleHovered = texture, this.textureToggleHovered);
-            this.addId(row);
-            this.addPriority(row);
-            row.addChild(new StringWidget(Component.translatable("custommachinery.gui.creation.gui.button.toggle"), this.font));
-            this.toggle = row.addChild(Checkbox.builder(Component.translatable("custommachinery.gui.creation.gui.button.toggle"), this.font).selected(this.baseElement != null && this.baseElement.isToggle()).build());
+        public void addWidgets(PropertiesListBuilder builder) {
+            builder.addDefaultTexture(this.properties::setTexture, this.baseElement != null ? this.baseElement.getTexture() : ButtonGuiElement.BASE_TEXTURE);
+            builder.addHoveredTexture(this.properties::setTextureHovered, this.baseElement != null ? this.baseElement.getTextureHovered() : ButtonGuiElement.BASE_TEXTURE_HOVERED);
+            builder.addToggleTexture(texture -> this.textureToggle = texture, this.textureToggle);
+            builder.addToggleHoveredTexture(texture -> this.textureToggleHovered = texture, this.textureToggleHovered);
+            builder.addId();
+            builder.addPriority();
+            this.toggle = builder.addCheckBox(Component.translatable("custommachinery.gui.creation.gui.button.toggle"), this.baseElement != null && this.baseElement.isToggle());
             this.toggle.setTooltip(Tooltip.create(Component.translatable("custommachinery.gui.creation.gui.button.toggle.tooltip")));
-            row.addChild(new StringWidget(Component.translatable("custommachinery.gui.creation.gui.button.text"), this.font));
-            this.text = row.addChild(new ComponentEditBox(0, 0, 100, 20, Component.translatable("custommachinery.gui.creation.gui.button.text")));
-            row.addChild(new StringWidget(Component.translatable("custommachinery.gui.creation.gui.button.item"), this.font));
-            this.item = row.addChild(new SuggestedEditBox(this.font, 0, 0, 100, 20, Component.translatable("custommachinery.gui.creation.gui.button.item"), 5));
+            this.text = builder.addProperty(Component.translatable("custommachinery.gui.creation.gui.button.text"), new ComponentEditBox(0, 0, 100, 20, Component.translatable("custommachinery.gui.creation.gui.button.text")));
+            this.item = builder.addProperty(Component.translatable("custommachinery.gui.creation.gui.button.item"), new SuggestedEditBox(this.font, 0, 0, 100, 20, Component.translatable("custommachinery.gui.creation.gui.button.item"), 5));
             this.item.setFilter(s -> Identifier.tryParse(s) != null);
             this.item.addSuggestions(BuiltInRegistries.ITEM.keySet().stream().map(Identifier::toString).toList());
-            row.addChild(new StringWidget(Component.translatable("custommachinery.gui.creation.gui.button.hold_time"), this.font));
-            this.holdTime = row.addChild(IntegerSlider.builder().bounds(1, 40).defaultValue(1).displayOnlyValue().create(0, 0, 100, 20, Component.translatable("custommachinery.gui.creation.gui.button.hold_time")));
+            this.holdTime = builder.addProperty(Component.translatable("custommachinery.gui.creation.gui.button.hold_time"), IntegerSlider.builder().bounds(1, 40).defaultValue(1).displayOnlyValue().create(0, 0, 100, 20, Component.translatable("custommachinery.gui.creation.gui.button.hold_time")));
             this.holdTime.setTooltip(Tooltip.create(Component.translatable("custommachinery.gui.creation.gui.button.hold_time.tooltip")));
             if(this.baseElement != null) {
                 this.text.setComponent(this.baseElement.getText());

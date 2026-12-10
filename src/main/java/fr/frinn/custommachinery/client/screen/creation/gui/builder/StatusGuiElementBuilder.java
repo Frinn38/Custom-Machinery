@@ -64,13 +64,12 @@ public class StatusGuiElementBuilder implements IGuiElementBuilder<StatusGuiElem
         }
 
         @Override
-        public void addWidgets(RowHelper row) {
-            this.addTexture(row, Component.translatable("custommachinery.gui.creation.gui.status.idle"), texture -> this.idleTexture = texture, this.idleTexture);
-            this.addTexture(row, Component.translatable("custommachinery.gui.creation.gui.status.running"), texture -> this.runningTexture = texture, this.runningTexture);
-            this.addTexture(row, Component.translatable("custommachinery.gui.creation.gui.status.errored"), texture -> this.erroredTexture = texture, this.erroredTexture);
-            this.addPriority(row);
-            row.addChild(new StringWidget(Component.translatable("custommachinery.gui.creation.gui.progress.core"), this.font));
-            IntegerSlider coreSlider = row.addChild(IntegerSlider.builder().bounds(0, 16).defaultValue(this.core).displayOnlyValue().setResponder(value -> this.core = value).create(0, 0, 100, 20, Component.empty()));
+        public void addWidgets(PropertiesListBuilder builder) {
+            builder.addTexture(Component.translatable("custommachinery.gui.creation.gui.status.idle"), texture -> this.idleTexture = texture, this.idleTexture);
+            builder.addTexture(Component.translatable("custommachinery.gui.creation.gui.status.running"), texture -> this.runningTexture = texture, this.runningTexture);
+            builder.addTexture(Component.translatable("custommachinery.gui.creation.gui.status.errored"), texture -> this.erroredTexture = texture, this.erroredTexture);
+            builder.addPriority();
+            IntegerSlider coreSlider = builder.addProperty(Component.translatable("custommachinery.gui.creation.gui.progress.core"), IntegerSlider.builder().bounds(0, 16).defaultValue(this.core).displayOnlyValue().setResponder(value -> this.core = value).create(0, 0, 100, 20, Component.empty()));
             coreSlider.setTooltip(Tooltip.create(Component.translatable("custommachinery.gui.creation.gui.status.core.tooltip")));
         }
     }

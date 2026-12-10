@@ -62,14 +62,12 @@ public class EnergyGuiElementBuilder implements IGuiElementBuilder<EnergyGuiElem
         }
 
         @Override
-        public void addWidgets(RowHelper row) {
-            this.addTexture(row, Component.translatable("custommachinery.gui.creation.gui.empty"), texture -> this.textureEmpty = texture, this.textureEmpty);
-            this.addTexture(row, Component.translatable("custommachinery.gui.creation.gui.filled"), texture -> this.textureFilled = texture, this.textureFilled);
-            this.addPriority(row);
-            row.addChild(new StringWidget(Component.translatable("custommachinery.gui.creation.gui.bar.orientation"), this.font));
-            this.orientation = row.addChild(CycleButton.builder(orientation -> Component.literal(orientation.name()), this.baseElement != null ? this.baseElement.getOrientation() : Orientation.TOP).withValues(Orientation.values()).displayOnlyValue().create(0, 0, 100, 20, Component.translatable("custommachinery.gui.creation.gui.bar.orientation")));
-            row.addChild(new StringWidget(Component.translatable("custommachinery.gui.creation.gui.highlight"), this.font));
-            this.highlight = row.addChild(Checkbox.builder(Component.translatable("custommachinery.gui.creation.gui.highlight"), this.font).selected(this.baseElement == null || this.baseElement.highlight()).build());
+        public void addWidgets(PropertiesListBuilder builder) {
+            builder.addEmptyTexture(texture -> this.textureEmpty = texture, this.textureEmpty);
+            builder.addFilledTexture(texture -> this.textureFilled = texture, this.textureFilled);
+            builder.addPriority();
+            this.orientation = builder.addOrientation(this.baseElement != null ? this.baseElement.getOrientation() : Orientation.TOP);
+            this.highlight = builder.addCheckBox(Component.translatable("custommachinery.gui.creation.gui.highlight"), this.baseElement == null || this.baseElement.highlight());
         }
     }
 }

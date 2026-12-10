@@ -62,14 +62,12 @@ public class FluidGuiElementBuilder implements IGuiElementBuilder<FluidGuiElemen
         }
 
         @Override
-        public void addWidgets(RowHelper row) {
-            this.addTexture(row, Component.translatable("custommachinery.gui.creation.gui.texture"), this.properties::setTexture, this.baseElement != null ? this.baseElement.getTexture() : FluidGuiElement.BASE_TEXTURE);
-            this.addId(row);
-            this.addPriority(row);
-            row.addChild(new StringWidget(Component.translatable("custommachinery.gui.creation.gui.highlight"), this.font));
-            this.highlight = row.addChild(Checkbox.builder(Component.translatable("custommachinery.gui.creation.gui.highlight"), this.font).selected(this.baseElement == null || this.baseElement.highlight()).build());
-            row.addChild(new StringWidget(Component.translatable("custommachinery.gui.creation.gui.bar.orientation"), this.font));
-            this.orientation = row.addChild(CycleButton.builder(orientation -> Component.literal(orientation.name()), this.baseElement != null ? this.baseElement.orientation() : Orientation.TOP).withValues(Orientation.values()).displayOnlyValue().create(0, 0, 100, 20, Component.translatable("custommachinery.gui.creation.gui.bar.orientation")));
+        public void addWidgets(PropertiesListBuilder builder) {
+            builder.addDefaultTexture(this.properties::setTexture, this.baseElement != null ? this.baseElement.getTexture() : FluidGuiElement.BASE_TEXTURE);
+            builder.addId();
+            builder.addPriority();
+            this.highlight = builder.addCheckBox(Component.translatable("custommachinery.gui.creation.gui.highlight"), this.baseElement == null || this.baseElement.highlight());
+            this.orientation = builder.addOrientation(this.baseElement != null ? this.baseElement.orientation() : Orientation.TOP);
         }
     }
 }

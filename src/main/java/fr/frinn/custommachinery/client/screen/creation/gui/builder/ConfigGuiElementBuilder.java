@@ -49,10 +49,10 @@ public class ConfigGuiElementBuilder implements IGuiElementBuilder<ConfigGuiElem
         }
 
         @Override
-        public void addWidgets(RowHelper row) {
-            this.addTexture(row, Component.translatable("custommachinery.gui.creation.gui.texture"), this.properties::setTexture, this.baseElement != null ? this.baseElement.getTexture() : ConfigGuiElement.BASE_TEXTURE);
-            this.addTexture(row, Component.translatable("custommachinery.gui.creation.gui.texture_hovered"), this.properties::setTextureHovered, this.baseElement != null ? this.baseElement.getTextureHovered() : ConfigGuiElement.BASE_TEXTURE_HOVERED);
-            this.addPriority(row);
+        public void addWidgets(PropertiesListBuilder builder) {
+            builder.addDefaultTexture(this.properties::setTexture, this.baseElement != null ? this.baseElement.getTexture() : ConfigGuiElement.BASE_TEXTURE);
+            builder.addHoveredTexture(this.properties::setTextureHovered, this.baseElement != null ? this.baseElement.getTextureHovered() : ConfigGuiElement.BASE_TEXTURE_HOVERED);
+            builder.addPriority();
         }
     }
 }

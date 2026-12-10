@@ -69,16 +69,14 @@ public class DumpGuiElementBuilder implements IGuiElementBuilder<DumpGuiElement>
         }
 
         @Override
-        public void addWidgets(RowHelper row) {
-            this.addTexture(row, Component.translatable("custommachinery.gui.creation.gui.texture"), this.properties::setTexture, DumpGuiElement.BASE_TEXTURE);
-            this.addTexture(row, Component.translatable("custommachinery.gui.creation.gui.texture_hovered"), this.properties::setTextureHovered, DumpGuiElement.BASE_TEXTURE_HOVERED);
-            this.addPriority(row);
-            row.addChild(new StringWidget(Component.translatable("custommachinery.gui.creation.gui.dump.components"), this.font));
-            this.components = row.addChild(new EditBox(this.font, 0, 0, 100, 20, Component.translatable("custommachinery.gui.creation.gui.dump.components")));
+        public void addWidgets(PropertiesListBuilder builder) {
+            builder.addDefaultTexture(this.properties::setTexture, DumpGuiElement.BASE_TEXTURE);
+            builder.addHoveredTexture(this.properties::setTextureHovered, DumpGuiElement.BASE_TEXTURE_HOVERED);
+            builder.addPriority();
+            this.components = builder.addProperty(Component.translatable("custommachinery.gui.creation.gui.dump.components"), new EditBox(this.font, 0, 0, 100, 20, Component.translatable("custommachinery.gui.creation.gui.dump.components")));
             this.components.setValue(this.baseElement == null ? CMRegistration.FLUID_GUI_ELEMENT.get().getId().toString() : this.listToString(this.baseElement.getComponents().stream().map(type -> type.getId().toString()).toList()));
             this.components.setTooltip(Tooltip.create(Component.translatable("custommachinery.gui.creation.gui.dump.components.tooltip")));
-            row.addChild(new StringWidget(Component.translatable("custommachinery.gui.creation.gui.dump.tanks"), this.font));
-            this.tanks = row.addChild(new EditBox(this.font, 0, 0, 100, 20, Component.translatable("custommachinery.gui.creation.gui.dump.tanks")));
+            this.tanks = builder.addProperty(Component.translatable("custommachinery.gui.creation.gui.dump.tanks"), new EditBox(this.font, 0, 0, 100, 20, Component.translatable("custommachinery.gui.creation.gui.dump.tanks")));
             this.tanks.setValue(this.baseElement == null ? "" : this.listToString(this.baseElement.getTanks()));
             this.tanks.setTooltip(Tooltip.create(Component.translatable("custommachinery.gui.creation.gui.dump.tanks.tooltip")));
         }

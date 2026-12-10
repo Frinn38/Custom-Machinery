@@ -72,23 +72,19 @@ public class BarGuiElementBuilder implements IGuiElementBuilder<BarGuiElement> {
         }
 
         @Override
-        public void addWidgets(RowHelper row) {
-            this.addTexture(row, Component.translatable("custommachinery.gui.creation.gui.empty"), texture -> this.emptyTexture = texture, this.emptyTexture);
-            this.addTexture(row, Component.translatable("custommachinery.gui.creation.gui.filled"), texture -> this.filledTexture = texture, this.filledTexture);
-            this.addId(row);
-            this.addPriority(row);
-            row.addChild(new StringWidget(Component.translatable("custommachinery.gui.creation.gui.bar.min"), this.font));
-            this.min = row.addChild(new IntegerEditBox(this.font, 0, 0, 100, 20, Component.translatable("custommachinery.gui.creation.gui.bar.min")));
-            row.addChild(new StringWidget(Component.translatable("custommachinery.gui.creation.gui.bar.max"), this.font));
-            this.max = row.addChild(new IntegerEditBox(this.font, 0, 0, 100, 20, Component.translatable("custommachinery.gui.creation.gui.bar.max")));
+        public void addWidgets(PropertiesListBuilder builder) {
+            builder.addEmptyTexture(texture -> this.emptyTexture = texture, this.emptyTexture);
+            builder.addFilledTexture(texture -> this.filledTexture = texture, this.filledTexture);
+            builder.addId();
+            builder.addPriority();
+            this.min = builder.addProperty(Component.translatable("custommachinery.gui.creation.gui.bar.min"), new IntegerEditBox(this.font, 0, 0, 100, 20, Component.translatable("custommachinery.gui.creation.gui.bar.min")));
+            this.max = builder.addProperty(Component.translatable("custommachinery.gui.creation.gui.bar.max"), new IntegerEditBox(this.font, 0, 0, 100, 20, Component.translatable("custommachinery.gui.creation.gui.bar.max")));
             if(this.baseElement != null) {
                 this.min.setValue("" + this.baseElement.getMin());
                 this.max.setValue("" + this.baseElement.getMax());
             }
-            row.addChild(new StringWidget(Component.translatable("custommachinery.gui.creation.gui.highlight"), this.font));
-            this.highlight = row.addChild(Checkbox.builder(Component.translatable("custommachinery.gui.creation.gui.highlight"), this.font).selected(this.baseElement == null || this.baseElement.isHighlight()).build());
-            row.addChild(new StringWidget(Component.translatable("custommachinery.gui.creation.gui.bar.orientation"), this.font));
-            this.orientation = row.addChild(CycleButton.<Orientation>builder(orientation -> Component.literal(orientation.name()), this.baseElement != null ? this.baseElement.getOrientation() : Orientation.TOP).withValues(Orientation.values()).displayOnlyValue().create(0, 0, 100, 20, Component.translatable("custommachinery.gui.creation.gui.bar.orientation")));
+            this.highlight = builder.addCheckBox(Component.translatable("custommachinery.gui.creation.gui.highlight"), this.baseElement == null || this.baseElement.isHighlight());
+            this.orientation = builder.addOrientation(this.baseElement != null ? this.baseElement.getOrientation() : Orientation.TOP);
         }
     }
 }

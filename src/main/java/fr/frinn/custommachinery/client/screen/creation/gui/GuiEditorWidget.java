@@ -93,7 +93,7 @@ public class GuiEditorWidget extends AbstractWidget implements ContainerEventHan
     }
 
     public <T extends IGuiElement> void config(WidgetEditorWidget<T> widget) {
-        this.parent.openPopup(widget.builder.makeConfigPopup(this.parent, widget.properties, widget.renderable.getElement(), widget::refreshWidget));
+        this.parent.openPopup(widget.builder.makeConfigPopup(this.parent, widget.properties, widget.renderable.getElement(), widget::refreshWidget), widget.builder.type().getId().toString());
     }
 
     public void setChanged() {

@@ -72,15 +72,14 @@ public class SplitButtonGuiElementBuilder implements IGuiElementBuilder<SplitBut
         }
 
         @Override
-        public void addWidgets(RowHelper row) {
-            this.addTexture(row, Component.translatable("custommachinery.gui.creation.gui.texture"), this.properties::setTexture, this.baseElement != null ? this.baseElement.getTexture() : SplitButtonGuiElement.BASE_TEXTURE);
-            this.addTexture(row, Component.translatable("custommachinery.gui.creation.gui.texture_hovered"), this.properties::setTextureHovered, this.baseElement != null ? this.baseElement.getTextureHovered() : SplitButtonGuiElement.BASE_TEXTURE_HOVERED);
-            this.addTexture(row, Component.translatable("custommachinery.gui.creation.gui.button.texture_toggle"), texture -> this.textureToggle = texture, this.textureToggle);
-            this.addTexture(row, Component.translatable("custommachinery.gui.creation.gui.button.texture_toggle_hovered"), texture -> this.textureToggleHovered = texture, this.textureToggleHovered);
-            this.addId(row);
-            this.addPriority(row);
-            row.addChild(new StringWidget(Component.translatable("custommachinery.gui.creation.gui.split.slots"), this.font));
-            this.slots = row.addChild(new EditBox(this.font, 100, 20, Component.empty()));
+        public void addWidgets(PropertiesListBuilder builder) {
+            builder.addDefaultTexture(this.properties::setTexture, this.baseElement != null ? this.baseElement.getTexture() : SplitButtonGuiElement.BASE_TEXTURE);
+            builder.addHoveredTexture(this.properties::setTextureHovered, this.baseElement != null ? this.baseElement.getTextureHovered() : SplitButtonGuiElement.BASE_TEXTURE_HOVERED);
+            builder.addToggleTexture(texture -> this.textureToggle = texture, this.textureToggle);
+            builder.addToggleHoveredTexture(texture -> this.textureToggleHovered = texture, this.textureToggleHovered);
+            builder.addId();
+            builder.addPriority();
+            this.slots = builder.addProperty(Component.translatable("custommachinery.gui.creation.gui.split.slots"), new EditBox(this.font, 100, 20, Component.empty()));
             this.slots.setTooltip(Tooltip.create(Component.translatable("custommachinery.gui.creation.gui.split.slots.tooltip")));
             if(this.baseElement != null)
                 this.slots.setValue(this.listToString(this.baseElement.getSlots()));

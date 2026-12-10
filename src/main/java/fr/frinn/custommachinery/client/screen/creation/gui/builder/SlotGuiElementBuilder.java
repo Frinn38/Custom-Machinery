@@ -28,6 +28,7 @@ import net.minecraft.client.gui.components.StringWidget;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.gui.layouts.GridLayout.RowHelper;
+import net.minecraft.client.gui.layouts.LayoutSettings;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
@@ -83,12 +84,11 @@ public class SlotGuiElementBuilder implements IGuiElementBuilder<SlotGuiElement>
         }
 
         @Override
-        public void addWidgets(RowHelper row) {
-            this.addTexture(row, Component.translatable("custommachinery.gui.creation.gui.texture"), this.properties::setTexture, this.baseElement == null ? SlotGuiElement.BASE_TEXTURE : this.baseElement.getTexture());
-            this.addId(row);
-            this.addPriority(row);
-            row.addChild(new StringWidget(Component.translatable("custommachinery.gui.creation.gui.slot.ghost"), this.font));
-            this.ghostItem = row.addChild(new GhostItemWidget());
+        public void addWidgets(PropertiesListBuilder builder) {
+            builder.addDefaultTexture(this.properties::setTexture, this.baseElement == null ? SlotGuiElement.BASE_TEXTURE : this.baseElement.getTexture());
+            builder.addId();
+            builder.addPriority();
+            this.ghostItem = builder.addProperty(Component.translatable("custommachinery.gui.creation.gui.slot.ghost"), new GhostItemWidget());
             if(this.baseElement != null && this.baseElement.getGhost() != GhostItem.EMPTY)
                 this.ghostItem.setGhost(this.baseElement.getGhost());
         }
