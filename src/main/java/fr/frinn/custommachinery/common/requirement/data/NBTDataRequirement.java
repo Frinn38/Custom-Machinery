@@ -15,7 +15,7 @@ import fr.frinn.custommachinery.impl.codec.DefaultCodecs;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public record NBTDataRequirement(RequirementIOMode mode, String id, CompoundTag value, Comparator comparator) implements IRequirement<DataMachineComponent> {
 

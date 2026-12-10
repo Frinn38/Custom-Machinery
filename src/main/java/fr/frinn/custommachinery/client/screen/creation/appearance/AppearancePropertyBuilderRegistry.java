@@ -2,7 +2,7 @@ package fr.frinn.custommachinery.client.screen.creation.appearance;
 
 import fr.frinn.custommachinery.api.machine.MachineAppearanceProperty;
 import net.neoforged.fml.ModLoader;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.util.Map;
 

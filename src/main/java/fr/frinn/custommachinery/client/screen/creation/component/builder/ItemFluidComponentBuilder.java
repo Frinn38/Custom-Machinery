@@ -11,7 +11,7 @@ import fr.frinn.custommachinery.common.init.CMRegistration;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.Component;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.util.Arrays;
 import java.util.Iterator;
@@ -34,7 +34,7 @@ public class ItemFluidComponentBuilder extends ItemComponentBuilder {
 
         private EditBox tanks;
 
-        public ItemFluidComponentBuilderPopup(BaseScreen parent, @Nullable ItemMachineComponent.Template template, Consumer<Template> onFinish) {
+        public ItemFluidComponentBuilderPopup(BaseScreen parent, @Nullable Template template, Consumer<Template> onFinish) {
             super(parent, template, onFinish);
         }
 

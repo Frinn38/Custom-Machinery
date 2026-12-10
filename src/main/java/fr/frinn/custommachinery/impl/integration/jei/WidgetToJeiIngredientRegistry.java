@@ -7,7 +7,7 @@ import fr.frinn.custommachinery.impl.client.AbstractGuiElementWidget;
 import mezz.jei.api.helpers.IJeiHelpers;
 import mezz.jei.api.runtime.IClickableIngredient;
 import net.neoforged.fml.ModLoader;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.util.Map;
 

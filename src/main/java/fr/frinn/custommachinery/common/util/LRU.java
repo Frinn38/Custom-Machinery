@@ -1,7 +1,7 @@
 package fr.frinn.custommachinery.common.util;
 
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.util.AbstractCollection;
 import java.util.Iterator;

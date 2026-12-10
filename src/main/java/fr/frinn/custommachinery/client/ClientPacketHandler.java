@@ -27,7 +27,7 @@ import net.minecraft.world.item.CreativeModeTab.ItemDisplayParameters;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.fml.ModList;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.util.List;
 import java.util.Map;
@@ -99,7 +99,7 @@ public class ClientPacketHandler {
         }
     }
 
-    public static void handleUpdateMachineGuiElementsPacket(BlockPos pos, @Nullable List<IGuiElement> elements) {
+    public static void handleUpdateMachineGuiElementsPacket(BlockPos pos, List<IGuiElement> elements) {
         Minecraft mc = Minecraft.getInstance();
         if(mc.level != null) {
             BlockEntity tile = mc.level.getBlockEntity(pos);

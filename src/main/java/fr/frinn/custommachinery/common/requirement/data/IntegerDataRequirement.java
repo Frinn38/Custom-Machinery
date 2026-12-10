@@ -15,7 +15,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NumericTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public record IntegerDataRequirement(RequirementIOMode mode, String id, IntRange range, int value, Operation operation) implements IRequirement<DataMachineComponent> {
 

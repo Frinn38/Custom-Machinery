@@ -20,7 +20,7 @@ import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Items;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.util.Locale;
 import java.util.function.Consumer;
@@ -33,7 +33,7 @@ public class DurabilityComponentBuilder implements IMachineComponentBuilder<Dura
     }
 
     @Override
-    public PopupScreen makePopup(MachineEditScreen parent, @Nullable DurabilityMachineComponent.Template template, Consumer<Template> onFinish) {
+    public PopupScreen makePopup(MachineEditScreen parent, @Nullable Template template, Consumer<Template> onFinish) {
         return new DurabilityComponentBuilderPopup(parent, template, onFinish);
     }
 

@@ -1,7 +1,7 @@
 package fr.frinn.custommachinery.impl.network;
 
 import fr.frinn.custommachinery.api.network.DataType;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.util.function.Consumer;
 import java.util.function.Supplier;

@@ -8,7 +8,7 @@ import fr.frinn.custommachinery.common.component.item.FilterItemMachineComponent
 import fr.frinn.custommachinery.common.component.item.ItemMachineComponent;
 import fr.frinn.custommachinery.common.component.item.ItemMachineComponent.Template;
 import fr.frinn.custommachinery.common.init.CMRegistration;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.util.function.Consumer;
 
@@ -20,7 +20,7 @@ public class ItemFilterComponentBuilder extends ItemComponentBuilder {
     }
 
     @Override
-    public PopupScreen makePopup(MachineEditScreen parent, @Nullable ItemMachineComponent.Template template, Consumer<Template> onFinish) {
+    public PopupScreen makePopup(MachineEditScreen parent, @Nullable Template template, Consumer<Template> onFinish) {
         return new ItemFilterComponentBuilderPopup(parent, template, onFinish);
     }
 

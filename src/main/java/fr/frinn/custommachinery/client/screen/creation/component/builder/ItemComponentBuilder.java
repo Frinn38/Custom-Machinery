@@ -30,7 +30,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.util.function.Consumer;
 
@@ -42,7 +42,7 @@ public class ItemComponentBuilder implements IMachineComponentBuilder<ItemMachin
     }
 
     @Override
-    public PopupScreen makePopup(MachineEditScreen parent, @Nullable ItemMachineComponent.Template template, Consumer<Template> onFinish) {
+    public PopupScreen makePopup(MachineEditScreen parent, @Nullable Template template, Consumer<Template> onFinish) {
         return new ItemComponentBuilderPopup(parent, template, onFinish);
     }
 
@@ -65,7 +65,7 @@ public class ItemComponentBuilder implements IMachineComponentBuilder<ItemMachin
         protected Checkbox locked;
         protected IOSideConfig.Template config;
 
-        public ItemComponentBuilderPopup(BaseScreen parent, @Nullable ItemMachineComponent.Template template, Consumer<ItemMachineComponent.Template> onFinish) {
+        public ItemComponentBuilderPopup(BaseScreen parent, @Nullable Template template, Consumer<ItemMachineComponent.Template> onFinish) {
             super(parent, template, onFinish, Component.translatable("custommachinery.gui.creation.components.item.title"));
         }
 

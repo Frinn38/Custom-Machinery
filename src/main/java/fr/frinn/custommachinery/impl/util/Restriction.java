@@ -1,6 +1,6 @@
 package fr.frinn.custommachinery.impl.util;
 
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public record Restriction<T extends Comparable<T>>(@Nullable T lowerBound, boolean lowerBoundInclusive,
                                                    @Nullable T upperBound, boolean upperBoundInclusive) {

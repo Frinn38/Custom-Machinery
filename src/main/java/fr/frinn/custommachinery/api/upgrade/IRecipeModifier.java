@@ -3,7 +3,7 @@ package fr.frinn.custommachinery.api.upgrade;
 import fr.frinn.custommachinery.api.requirement.RequirementIOMode;
 import fr.frinn.custommachinery.api.requirement.RequirementType;
 import net.minecraft.network.chat.Component;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A modifier applied to a specific {@link fr.frinn.custommachinery.api.requirement.IRequirement} in a mmachine recipe.

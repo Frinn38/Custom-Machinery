@@ -3,7 +3,7 @@ package fr.frinn.custommachinery.common.upgrade;
 import com.mojang.datafixers.util.Pair;
 import fr.frinn.custommachinery.api.component.IMachineComponent;
 import net.minecraft.util.Mth;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.util.List;
 import java.util.function.Consumer;
