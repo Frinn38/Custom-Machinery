@@ -58,7 +58,6 @@ public class CustomMachineTile extends MachineTile implements ISyncableStuff {
     public static final ResourceLocation DUMMY = ResourceLocation.fromNamespaceAndPath(CustomMachinery.MODID, "dummy");
 
     private ResourceLocation id = DUMMY;
-    private boolean paused = false;
 
     private IProcessor processor = new DummyProcessor(this);
     private MachineComponentManager componentManager = new DummyComponentManager(this);
@@ -66,6 +65,7 @@ public class CustomMachineTile extends MachineTile implements ISyncableStuff {
     private SoundManager soundManager;
 
     private MachineStatus status = MachineStatus.IDLE;
+    private MachineStatus prevStatus = MachineStatus.IDLE;
     private Component errorMessage = Component.empty();
 
     //Set by recipes when processing
@@ -111,8 +111,6 @@ public class CustomMachineTile extends MachineTile implements ISyncableStuff {
 
     @Override
     public MachineStatus getStatus() {
-        if(this.isPaused())
-            return MachineStatus.PAUSED;
         return this.status;
     }
 
@@ -166,14 +164,21 @@ public class CustomMachineTile extends MachineTile implements ISyncableStuff {
 
     @Override
     public void setPaused(boolean paused) {
-        if(this.paused && !paused)
+        if(paused == this.isPaused())
+            return;
+
+        if(paused) {
+            this.prevStatus = this.status;
+            this.setStatus(MachineStatus.PAUSED);
+        } else {
+            this.setStatus(this.prevStatus);
             this.processor.setSearchImmediately();
-        this.paused = paused;
+        }
     }
 
     @Override
     public boolean isPaused() {
-        return this.paused;
+        return this.status == MachineStatus.PAUSED;
     }
 
     @Override
