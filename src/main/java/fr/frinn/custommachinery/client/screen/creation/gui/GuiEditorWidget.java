@@ -680,21 +680,21 @@ public class GuiEditorWidget extends AbstractWidget implements ContainerEventHan
         protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
             graphics.pose().pushMatrix();
             switch (this.dragType) {
-                case DEFAULT -> graphics.pose().translation(this.dragX, this.dragY);
+                case DEFAULT -> graphics.pose().translate(this.dragX, this.dragY);
                 case LEFT_RESIZE -> {
-                    graphics.pose().translation(-this.getX() * -this.dragX / this.getWidth() + this.dragX, 0);
+                    graphics.pose().translate(-this.getX() * -this.dragX / this.getWidth() + this.dragX, 0);
                     graphics.pose().scale(-this.dragX / this.getWidth() + 1, 1.0F);
                 }
                 case RIGHT_RESIZE -> {
-                    graphics.pose().translation(-this.getX() * this.dragX / this.getWidth(), 0);
+                    graphics.pose().translate(-this.getX() * this.dragX / this.getWidth(), 0);
                     graphics.pose().scale(this.dragX / this.getWidth() + 1, 1.0F);
                 }
                 case UP_RESIZE -> {
-                    graphics.pose().translation(0, -this.getY() * -this.dragY / this.getHeight() + this.dragY);
+                    graphics.pose().translate(0, -this.getY() * -this.dragY / this.getHeight() + this.dragY);
                     graphics.pose().scale(1.0F, -this.dragY / this.getHeight() + 1);
                 }
                 case DOWN_RESIZE -> {
-                    graphics.pose().translation(0, -this.getY() * this.dragY / this.getHeight());
+                    graphics.pose().translate(0, -this.getY() * this.dragY / this.getHeight());
                     graphics.pose().scale(1.0F, this.dragY / this.getHeight() + 1);
                 }
             }

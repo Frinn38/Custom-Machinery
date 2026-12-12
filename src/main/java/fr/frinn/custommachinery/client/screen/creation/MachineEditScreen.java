@@ -88,9 +88,9 @@ public class MachineEditScreen extends BaseScreen {
 
     public void wiki() {
         String[] s = SharedConstants.getCurrentVersion().name().split("\\.");
-        String version = "1.19";
+        String version = "26.1";
         if(s.length >= 2)
-            version = "1." + s[1];
+            version = s[0] + "." + s[1];
         Util.getPlatform().openUri("https://frinn.gitbook.io/custom-machinery-" + version);
     }
 

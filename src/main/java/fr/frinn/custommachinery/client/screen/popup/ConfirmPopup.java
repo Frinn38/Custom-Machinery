@@ -6,6 +6,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.MultiLineTextWidget;
 import net.minecraft.client.gui.components.StringWidget;
 import net.minecraft.client.gui.layouts.GridLayout;
+import net.minecraft.client.gui.layouts.LayoutSettings;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import org.jspecify.annotations.Nullable;
@@ -60,10 +61,11 @@ public class ConfirmPopup extends PopupScreen {
         super.init();
         GridLayout layout = new GridLayout(this.x, this.y);
         GridLayout.RowHelper row = layout.createRowHelper(2);
-        row.defaultCellSetting().paddingTop(5);
+        row.defaultCellSetting().paddingTop(5).paddingHorizontal(5);
+        LayoutSettings center = row.newCellSettings().alignHorizontallyCenter();
 
         if(this.title != null)
-            row.addChild(new StringWidget(this.xSize, 10, this.title, Minecraft.getInstance().font), 2);
+            row.addChild(new StringWidget(this.title, Minecraft.getInstance().font), 2, center);
 
         if(!this.text.isEmpty()) {
             MutableComponent text = Component.empty();
@@ -74,9 +76,10 @@ public class ConfirmPopup extends PopupScreen {
             row.addChild(textWidget, 2, row.newCellSettings().alignHorizontallyCenter());
         }
 
-        row.addChild(Button.builder(CONFIRM, b -> this.confirm()).bounds(0, 0, 50, 20).build(), row.newCellSettings().alignHorizontallyCenter());
-        row.addChild(Button.builder(CANCEL, b -> this.cancel()).bounds(0, 0, 50, 20).build(), row.newCellSettings().alignHorizontallyCenter());
+        row.addChild(Button.builder(CONFIRM, b -> this.confirm()).bounds(0, 0, 50, 20).build(), center);
+        row.addChild(Button.builder(CANCEL, b -> this.cancel()).bounds(0, 0, 50, 20).build(), center);
         layout.arrangeElements();
+        layout.setX(this.x + (this.xSize - layout.getWidth()) / 2);
         layout.visitWidgets(this::addRenderableWidget);
     }
 }

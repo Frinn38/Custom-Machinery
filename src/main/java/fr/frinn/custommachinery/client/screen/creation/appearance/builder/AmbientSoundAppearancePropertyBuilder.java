@@ -77,7 +77,7 @@ public class AmbientSoundAppearancePropertyBuilder implements IAppearancePropert
             RowHelper row = layout.createRowHelper(3);
 
             //Title
-            row.addChild(new StringWidget(this.xSize - 10, this.font.lineHeight, Component.translatable("custommachinery.gui.creation.appearance.ambient_sound"), this.font), 3);
+            row.addChild(new StringWidget(Component.translatable("custommachinery.gui.creation.appearance.ambient_sound"), this.font), 3, center);
 
             //Sound
             row.addChild(new StringWidget(Component.translatable("custommachinery.gui.creation.appearance.ambient_sound.sound"), this.font), title);
@@ -116,6 +116,7 @@ public class AmbientSoundAppearancePropertyBuilder implements IAppearancePropert
             row.addChild(Button.builder(Component.translatable("custommachinery.gui.config.close"), button -> this.parent.closePopup(this)).size(50, 20).build(), 3, center);
 
             layout.arrangeElements();
+            layout.setX(this.x + (this.xSize - layout.getWidth()) / 2);
             layout.visitWidgets(this::addRenderableWidget);
         }
 

@@ -1,9 +1,8 @@
-package fr.frinn.custommachinery.client.screen.creation;
+package fr.frinn.custommachinery.client.screen.creation.appearance;
 
 import fr.frinn.custommachinery.api.machine.MachineAppearanceProperty;
-import fr.frinn.custommachinery.client.screen.creation.AppearanceListWidget.AppearanceEntry;
-import fr.frinn.custommachinery.client.screen.creation.appearance.AppearancePropertyBuilderRegistry;
-import fr.frinn.custommachinery.client.screen.creation.appearance.IAppearancePropertyBuilder;
+import fr.frinn.custommachinery.client.screen.creation.MachineEditScreen;
+import fr.frinn.custommachinery.client.screen.creation.appearance.AppearanceListWidget.AppearanceEntry;
 import fr.frinn.custommachinery.client.screen.widget.ListWidget;
 import fr.frinn.custommachinery.common.init.CMRegistration;
 import fr.frinn.custommachinery.common.machine.builder.MachineAppearanceBuilder;

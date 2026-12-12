@@ -32,9 +32,9 @@ public class TextGuiElementJeiRenderer implements IJEIElementRenderer<TextGuiEle
             scaleY = scaleX;
 
         if(scaleX != 1.0F) {
-            graphics.pose().translation(element.getX(), element.getY());
+            graphics.pose().translate(element.getX(), element.getY());
             graphics.pose().scale(scaleX, scaleY);
-            graphics.pose().translation(-element.getX(), -element.getY());
+            graphics.pose().translate(-element.getX(), -element.getY());
         }
         graphics.text(Minecraft.getInstance().font, element.getText(), posX, posY, 0xFF000000, false);
         graphics.pose().popMatrix();

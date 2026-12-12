@@ -36,9 +36,9 @@ public class TextGuiElementRenderable extends AbstractGuiElementRenderable<TextG
             scaleY = scaleX;
 
         if(scaleX != 1.0F) {
-            graphics.pose().translation(this.getElement().getX(), this.getElement().getY());
+            graphics.pose().translate(this.getElement().getX(), this.getElement().getY());
             graphics.pose().scale(scaleX, scaleY);
-            graphics.pose().translation(-this.getElement().getX(), -this.getElement().getY());
+            graphics.pose().translate(-this.getElement().getX(), -this.getElement().getY());
         }
         graphics.text(Minecraft.getInstance().font, this.getElement().getText(), posX, posY, 0xFF000000, false);
         graphics.pose().popMatrix();

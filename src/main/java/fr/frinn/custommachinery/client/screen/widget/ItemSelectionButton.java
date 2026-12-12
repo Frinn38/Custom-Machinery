@@ -56,7 +56,7 @@ public class ItemSelectionButton extends Button {
     @Override
     public void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         graphics.pose().pushMatrix();
-        graphics.pose().translation(this.getX(), this.getY());
+        graphics.pose().translate(this.getX(), this.getY());
         graphics.blit(RenderPipelines.GUI_TEXTURED, SlotGuiElement.BASE_TEXTURE.texture(), 0, 0, this.width, this.height, 0, 0, 18, 18, 18, 18);
 
         graphics.pose().pushMatrix();

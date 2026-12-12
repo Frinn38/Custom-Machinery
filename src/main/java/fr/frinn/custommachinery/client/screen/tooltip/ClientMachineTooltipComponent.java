@@ -47,7 +47,7 @@ public class ClientMachineTooltipComponent implements ClientTooltipComponent {
     public void extractImage(Font font, int x, int y, int width, int height, GuiGraphicsExtractor graphics) {
         graphics.pose().pushMatrix();
         graphics.pose().scale(1 / 2f, 1 / 2f);
-        graphics.pose().translation(x * 2 - this.screen.getX(), y * 2 - this.screen.getY());
+        graphics.pose().translate(x * 2 - this.screen.getX(), y * 2 - this.screen.getY());
         this.screen.extractRenderState(graphics, Integer.MAX_VALUE, Integer.MAX_VALUE, 0);
         graphics.pose().popMatrix();
     }

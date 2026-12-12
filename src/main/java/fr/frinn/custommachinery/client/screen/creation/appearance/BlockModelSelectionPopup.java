@@ -202,12 +202,12 @@ public class BlockModelSelectionPopup extends PopupScreen {
         protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
             graphics.enableScissor(this.getX(), this.getY(), this.getX() + this.getWidth(), this.getY() + this.getHeight());
             graphics.pose().pushMatrix();
-            graphics.pose().translation(this.getX(), this.getY());
+            graphics.pose().translate(this.getX(), this.getY());
             for(int i = 0; i < this.list.size(); i++) {
                 int x = (i % this.maxColumns) * 20;
                 int y = i / this.maxColumns * 20 - (int)this.getScrollAmount();
                 graphics.pose().pushMatrix();
-                graphics.pose().translation(x, y);
+                graphics.pose().translate(x, y);
 
                 MachineBlockModelLocation loc = this.list.get(i);
 

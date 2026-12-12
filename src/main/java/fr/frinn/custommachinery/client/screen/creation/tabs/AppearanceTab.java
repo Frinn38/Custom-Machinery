@@ -2,7 +2,7 @@ package fr.frinn.custommachinery.client.screen.creation.tabs;
 
 import fr.frinn.custommachinery.CustomMachinery;
 import fr.frinn.custommachinery.api.machine.MachineStatus;
-import fr.frinn.custommachinery.client.screen.creation.AppearanceListWidget;
+import fr.frinn.custommachinery.client.screen.creation.appearance.AppearanceListWidget;
 import fr.frinn.custommachinery.client.screen.creation.MachineEditScreen;
 import fr.frinn.custommachinery.client.screen.creation.MachineTabManager;
 import fr.frinn.custommachinery.client.screen.popup.ConfirmPopup;

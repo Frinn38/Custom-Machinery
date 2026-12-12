@@ -17,11 +17,13 @@ public record BooleanAppearancePropertyBuilder(Component title, MachineAppearanc
 
     @Override
     public AbstractWidget makeWidget(BaseScreen parent, int x, int y, int width, int height, Supplier<Boolean> supplier, Consumer<Boolean> consumer) {
-        Checkbox.Builder checkbox = Checkbox.builder(this.title, Minecraft.getInstance().font).pos(x, y).onValueChange((box, selected) -> consumer.accept(selected));
+        Checkbox.Builder checkbox = Checkbox.builder(Component.empty(), Minecraft.getInstance().font).pos(x, y).onValueChange((box, selected) -> consumer.accept(selected));
         if(this.tooltip != null)
             checkbox.tooltip(Tooltip.create(this.tooltip));
         if(supplier.get())
             checkbox.selected(true);
-        return checkbox.build();
+        Checkbox widget = checkbox.build();
+        widget.setWidth(width);
+        return widget;
     }
 }

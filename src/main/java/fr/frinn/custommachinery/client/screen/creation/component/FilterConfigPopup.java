@@ -2,7 +2,9 @@ package fr.frinn.custommachinery.client.screen.creation.component;
 
 import com.mojang.datafixers.util.Either;
 import fr.frinn.custommachinery.CustomMachinery;
+import fr.frinn.custommachinery.client.ClientHandler;
 import fr.frinn.custommachinery.client.screen.BaseScreen;
+import fr.frinn.custommachinery.client.screen.ScreenUtils;
 import fr.frinn.custommachinery.client.screen.creation.component.FilterConfigPopup.FilterSelectionList.Mode;
 import fr.frinn.custommachinery.client.screen.popup.PopupScreen;
 import fr.frinn.custommachinery.client.screen.widget.GridListWidget;
@@ -69,7 +71,7 @@ public class FilterConfigPopup<T> extends PopupScreen {
         LayoutSettings center = layout.newCellSettings().alignHorizontallyCenter();
 
         //Title
-        row.addChild(new StringWidget(this.xSize - 10, 9, Component.translatable("custommachinery.gui.creation.components.filter"), this.font), 2, center);
+        row.addChild(new StringWidget(Component.translatable("custommachinery.gui.creation.components.filter"), this.font), 2, center);
 
         //Whitelist
         row.addChild(new StringWidget(Component.translatable("custommachinery.gui.creation.components.filter.whitelist"), this.font), 2);
@@ -162,7 +164,7 @@ public class FilterConfigPopup<T> extends PopupScreen {
             public void render(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
                 super.render(graphics, mouseX, mouseY, partialTicks);
                 graphics.pose().pushMatrix();
-                graphics.pose().translation(2, 2);
+                graphics.pose().translate(2, 2);
                 this.list.helper.renderSingle(this.holder.value(), graphics, mouseX, mouseY, partialTicks);
                 graphics.pose().popMatrix();
             }
@@ -201,7 +203,7 @@ public class FilterConfigPopup<T> extends PopupScreen {
                 this.timer.onDraw();
                 T single = this.timer.getOrDefault(this.list.helper.registry().get(this.tag).map(named -> named.stream().map(Holder::value).toList()).orElse(Collections.emptyList()), this.list.helper.defaultValue());
                 graphics.pose().pushMatrix();
-                graphics.pose().translation(2, 2);
+                graphics.pose().translate(2, 2);
                 this.list.helper.renderSingle(single, graphics, mouseX, mouseY, partialTicks);
                 graphics.pose().popMatrix();
             }
@@ -312,7 +314,7 @@ public class FilterConfigPopup<T> extends PopupScreen {
             LayoutSettings center = layout.newCellSettings().alignHorizontallyCenter();
 
             //Title
-            row.addChild(new StringWidget(this.xSize - 10, 9, Component.translatable("custommachinery.gui.creation.components.filter.add"), this.font), 2, center);
+            row.addChild(new StringWidget(Component.translatable("custommachinery.gui.creation.components.filter.add"), this.font), 2, center);
 
             //Checkbox
             this.single = row.addChild(Checkbox.builder(Component.translatable("custommachinery.gui.creation.components.filter.single"), this.font).onValueChange((box, value) -> this.refreshBoxSuggestions()).selected(true).build());

@@ -77,7 +77,7 @@ public class InteractionSoundAppearancePropertyBuilder implements IAppearancePro
             RowHelper row = layout.createRowHelper(1);
 
             //Title
-            row.addChild(new StringWidget(this.xSize - 10, this.font.lineHeight, Component.translatable("custommachinery.gui.creation.appearance.interaction_sound"), this.font), center);
+            row.addChild(new StringWidget(Component.translatable("custommachinery.gui.creation.appearance.interaction_sound"), this.font), center);
 
             //List
             InteractionSoundBuilderList list = row.addChild(new InteractionSoundBuilderList(0, 0, this.xSize - 10, this.ySize - 50, 30, Component.empty()), center);
